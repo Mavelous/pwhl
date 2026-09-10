@@ -19,36 +19,42 @@ import java.util.*
 class App {
 }
 
+fun main(args: Array<String>) {
+	initializeDatabase()
+
+	displayStatsForTeams(args)
+}
+
+private fun initializeDatabase() {
+	val dbConfig = loadDatabaseProperties()
+	val dbUrl = dbConfig["db.url"] ?: throw IllegalStateException("db.url not configured in application.properties")
+	val dbUsername = dbConfig["db.username"] ?: throw IllegalStateException("db.username not configured in application.properties")
+	val dbPassword = dbConfig["db.password"] ?: ""
+
+	val flyway = Flyway.configure()
+			.dataSource(dbUrl, dbUsername, dbPassword)
+			.load()
+
+	flyway.migrate()
+}
+
 fun loadDatabaseProperties(): Map<String, String> {
+	Class.forName("org.postgresql.Driver")
+
 	val properties = Properties()
 	val configStream = App::class.java.classLoader.getResourceAsStream("application.properties")
+
 	if (configStream != null) {
 		properties.load(configStream)
 		configStream.close()
 	} else {
 		throw IllegalStateException("application.properties not found in classpath")
 	}
+
 	return properties.toMap().mapKeys { it.key.toString() }.mapValues { it.value.toString() }
 }
 
-fun main(args: Array<String>) {
-	// Load PostgreSQL JDBC driver
-	Class.forName("org.postgresql.Driver")
-
-	// Load database configuration from properties
-	val dbConfig = loadDatabaseProperties()
-	val dbUrl = dbConfig["db.url"] ?: throw IllegalStateException("db.url not configured in application.properties")
-	val dbUsername = dbConfig["db.username"] ?: throw IllegalStateException("db.username not configured in application.properties")
-	val dbPassword = dbConfig["db.password"] ?: ""
-
-	// Initialize Flyway and run migrations
-	val flyway = Flyway.configure()
-		.dataSource(dbUrl, dbUsername, dbPassword)
-		.load()
-
-	flyway.migrate()
-
-	// Main application logic
+private fun displayStatsForTeams(args: Array<String>) {
 	val currentSeason: Season = Season.SEASON_2026_PLAYOFFS
 	val teams: List<Team> = getTeamsFromArgs(args)
 
