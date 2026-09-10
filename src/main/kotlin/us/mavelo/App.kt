@@ -3,6 +3,7 @@ package us.mavelo
 import kotlinx.serialization.json.Json
 import org.flywaydb.core.Flyway
 import us.mavelo.config.DatabaseConfigLoader
+import us.mavelo.formatting.PlayerNameProcessor
 import us.mavelo.pwhl.GoalieUrl
 import us.mavelo.pwhl.Season
 import us.mavelo.pwhl.SkaterUrl
@@ -195,67 +196,6 @@ private fun printTeamHeader(team: Team) {
 }
 
 fun getWikiName(name: String?): String? {
-	var result = disambiguateNames(name)
-
-	result = correctWikiName(result!!)
-	result = replaceAccents(result!!)
-
-	return result
-}
-
-private fun disambiguateNames(name: String?): String? {
-	val dabNames = arrayOf(
-			"Abby Cook",
-			"Brittany Howard",
-			"Claire Thompson",
-			"Emily Brown",
-			"Emily Clark",
-			"Hannah Miller",
-			"Kateřina Mrázová",
-			"Lucy Morgan",
-			"Maggie Flaherty",
-			"Maureen Murphy",
-			"Sammy Davis",
-			"Taylor Baker",
-			"Taylor House",
-	)
-	if (name in dabNames) {
-		return "$name (ice hockey)|$name"
-	}
-
-	return name
-}
-
-private fun correctWikiName(name: String?): String? {
-	val correctNames = mapOf(
-			"Clair Degeorge" to "Clair DeGeorge",
-			"Jessica Digirolamo" to "Jessica DiGirolamo",
-			"Kelly Ann Nadeau" to "Kelly-Ann Nadeau",
-			"Kathryn Reilly" to "Kate Reilly",
-			"Madison Samoskevich" to "Maddy Samoskevich",
-	)
-
-	if (name in correctNames) {
-		return correctNames[name]
-	}
-
-	return name
-}
-
-private fun replaceAccents(name: String?): String? {
-	val accentedNames = mapOf(
-			"Chloe Aurard" to "Chloé Aurard",
-			"Daniela Pejsova" to "Daniela Pejšová",
-			"Elizabeth Giguère" to "Élizabeth Giguère",
-			"Klara Hymlarova" to "Klára Hymlárová",
-			"Maja Nylen Persson" to "Maja Nylén Persson",
-			"Klara Peslarova" to "Klára Peslarová",
-	)
-
-	if (name in accentedNames) {
-		return accentedNames[name]
-	}
-
-	return name
+	return PlayerNameProcessor().processWikiName(name)
 }
 
