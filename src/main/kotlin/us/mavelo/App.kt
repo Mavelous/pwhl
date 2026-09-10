@@ -25,7 +25,7 @@ fun main(args: Array<String>) {
 	displayStatsForTeams(args)
 }
 
-private fun initializeDatabase() {
+fun initializeDatabase() {
 	val dbConfig = loadDatabaseProperties()
 	val dbUrl = dbConfig["db.url"] ?: throw IllegalStateException("db.url not configured in application.properties")
 	val dbUsername = dbConfig["db.username"] ?: throw IllegalStateException("db.username not configured in application.properties")
@@ -54,7 +54,7 @@ fun loadDatabaseProperties(): Map<String, String> {
 	return properties.toMap().mapKeys { it.key.toString() }.mapValues { it.value.toString() }
 }
 
-private fun displayStatsForTeams(args: Array<String>) {
+fun displayStatsForTeams(args: Array<String>) {
 	val currentSeason: Season = Season.SEASON_2026_PLAYOFFS
 	val teams: List<Team> = getTeamsFromArgs(args)
 
