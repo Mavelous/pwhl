@@ -1,9 +1,12 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25
 
 plugins {
-	kotlin("jvm") version "2.4.21"
-	kotlin("plugin.serialization") version "2.4.21"
+	alias(libs.plugins.kotlin.jvm)
+	alias(libs.plugins.kotlin.serialization)
 	application
+
+	id("io.github.ben-manes.versions") version "0.67.0"
+	id("nl.littlerobots.version-catalog-update") version "1.1.2"
 }
 
 repositories {
@@ -11,28 +14,28 @@ repositories {
 }
 
 dependencies {
-	implementation("com.google.guava:guava:32.1.2-jre")
-	implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.2")
-	implementation("com.google.code.gson:gson:2.10.1")
-	implementation("org.json:json:20231013")
-	implementation("org.jetbrains.kotlin:kotlin-reflect:2.2.21")
-	implementation("org.flywaydb:flyway-core:10.10.0")
-	implementation("org.flywaydb:flyway-database-postgresql:10.10.0")
-	implementation("org.postgresql:postgresql:42.7.2")
+	implementation(libs.guava)
+	implementation(libs.kotlinx.serialization.json)
+	implementation(libs.gson)
+	implementation(libs.json)
+	implementation(libs.kotlin.reflect)
+	implementation(libs.flyway.core)
+	implementation(libs.flyway.database.postgresql)
+	implementation(libs.postgresql)
 
-	testImplementation(kotlin("test"))
-	testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.2")
+	testImplementation(libs.kotlin.test)
+	testImplementation(libs.junit.jupiter.api)
 }
 
 java {
 	toolchain {
-		languageVersion.set(JavaLanguageVersion.of(21))
+		languageVersion.set(JavaLanguageVersion.of(25))
 	}
 }
 
 kotlin {
 	compilerOptions {
-		jvmTarget.set(JVM_21)
+		jvmTarget.set(JVM_25)
 	}
 }
 
