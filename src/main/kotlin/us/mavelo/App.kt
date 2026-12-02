@@ -44,7 +44,7 @@ fun loadDatabaseProperties(): Map<String, String> {
 }
 
 fun displayStatsForTeams(args: Array<String>) {
-	val currentSeason: Season = Season.SEASON_2026_PLAYOFFS
+	val currentSeason: Season = Season.SEASON_2026_27_REGULAR_SEASON
 	val teams: List<Team> = getTeamsFromArgs(args)
 
 	for (team in teams) {

@@ -7,7 +7,7 @@ class SeasonTest {
 	@Test
 	fun correctNumberOfSeason() {
 		val seasons = Season.entries
-		assertEquals(9, seasons.size)
+		assertEquals(11, seasons.size)
 	}
 
 	@Test
@@ -89,5 +89,23 @@ class SeasonTest {
 		assertEquals(9, season.id)
 		assertEquals("2026 Playoffs", season.title)
 		assertEquals("Playoffs", season.type)
+	}
+
+	@Test
+	fun tenthSeason() {
+		val season = Season.values()[9]
+		assertEquals(Season.SEASON_2026_27_PRESEASON, season)
+		assertEquals(10, season.id)
+		assertEquals("2026–27 Preseason", season.title)
+		assertEquals("Preseason", season.type)
+	}
+
+	@Test
+	fun eleventhSeason() {
+		val season = Season.values()[10]
+		assertEquals(Season.SEASON_2026_27_REGULAR_SEASON, season)
+		assertEquals(11, season.id)
+		assertEquals("2026–27 Regular Season", season.title)
+		assertEquals("Regular Season", season.type)
 	}
 }
