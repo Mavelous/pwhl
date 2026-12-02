@@ -9,7 +9,7 @@ class AppTest {
 	@Test
 	fun getTeamsFromArgs_withNoArgs_returnsAllTeams() {
 		val teams = getTeamsFromArgs(arrayOf())
-		assertEquals(8, teams.size)
+		assertEquals(12, teams.size)
 	}
 
 	@Test
