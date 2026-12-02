@@ -4,6 +4,10 @@ This project is currently used to read data from the [PWHL's official stats webs
 parse it, and output text in Wikipedia table format.  I use this to update the team season pages
 (e.g., [2025–26 PWHL Minnesota season](https://en.wikipedia.org/wiki/2025–26_Minnesota_Frost_season)).
 
+## Prerequisites
+
+This software uses a Postgres database (currently `postgresql@19` installed via Homebrew).  The `pwhl` database should be created (`createdb pwhl`).  Once the database is created, Flyway scripts should create the entire data structure required.
+
 ## Usage
 
 This software is developed on a Mac.
