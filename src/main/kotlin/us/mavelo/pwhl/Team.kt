@@ -7,8 +7,8 @@ enum class Team(val teamNum: Int, val shortName: String, val topColor: String = 
 	NEW_YORK(4, "NYC", "#00BFB3", "#041E42"),
 	OTTAWA(5, "OTT", "#A6192E", "#4B4F54"),
 	TORONTO(6, "TOR", "#0067B9", "#0C2340"),
-	VANCOUVER(9, "VAN", "#0F4777", "#EEE9D8"),
-	SEATTLE(8, "SEA", "#0C5256", "#E1DBC9");
+	SEATTLE(8, "SEA", "#0C5256", "#E1DBC9"),
+	VANCOUVER(9, "VAN", "#0F4777", "#EEE9D8");
 
 	companion object {
 		fun fromShortName(shortName: String): Team? {

@@ -70,16 +70,6 @@ class TeamTest {
 	}
 
 	@Test
-	fun vancouver() {
-		assertEquals(9, Team.VANCOUVER.teamNum)
-		assertEquals("VAN", Team.VANCOUVER.shortName)
-		assertEquals("#0F4777", Team.VANCOUVER.topColor)
-		assertEquals("#EEE9D8", Team.VANCOUVER.bottomColor)
-		assertEquals("vancouver", Team.VANCOUVER.toString().lowercase())
-		assertEquals(Team.VANCOUVER, Team.fromShortName("VAN"))
-	}
-
-	@Test
 	fun seattle() {
 		assertEquals(8, Team.SEATTLE.teamNum)
 		assertEquals("SEA", Team.SEATTLE.shortName)
@@ -87,5 +77,15 @@ class TeamTest {
 		assertEquals("#E1DBC9", Team.SEATTLE.bottomColor)
 		assertEquals("seattle", Team.SEATTLE.toString().lowercase())
 		assertEquals(Team.SEATTLE, Team.fromShortName("SEA"))
+	}
+
+	@Test
+	fun vancouver() {
+		assertEquals(9, Team.VANCOUVER.teamNum)
+		assertEquals("VAN", Team.VANCOUVER.shortName)
+		assertEquals("#0F4777", Team.VANCOUVER.topColor)
+		assertEquals("#EEE9D8", Team.VANCOUVER.bottomColor)
+		assertEquals("vancouver", Team.VANCOUVER.toString().lowercase())
+		assertEquals(Team.VANCOUVER, Team.fromShortName("VAN"))
 	}
 }
