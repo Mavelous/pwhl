@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import org.flywaydb.core.Flyway
 import us.mavelo.config.DatabaseConfigLoader
 import us.mavelo.formatting.PlayerNameProcessor
+import us.mavelo.formatting.WikiTableFormatter
 import us.mavelo.pwhl.GoalieUrl
 import us.mavelo.pwhl.Season
 import us.mavelo.pwhl.SkaterUrl
@@ -67,33 +68,12 @@ private fun printSkaterStats(team: Team, currentSeason: Season) {
 	printTeamHeader(team)
 
 	val skaterStats: ArrayList<PrintableSkaterStats> = collectSortedSkaters(team, currentSeason)
+	val formatter = WikiTableFormatter(team, currentSeason)
 
-	println("""
-	{| class="wikitable sortable" style="text-align:center;"
-	|+ style="background:#fff; border-top:${team.topColor} 5px solid; border-bottom:${team.bottomColor} 5px solid;"|${currentSeason.type}<ref name="${team.toString().lowercase()}-stats" />
-	|-
-	! scope="col" | Player
-	! scope="col" | {{abbr|GP|Games played}}
-	! scope="col" | {{abbr|G|Goals}}
-	! scope="col" | {{abbr|A|Assists}}
-	! scope="col" | {{abbr|Pts|Points}}
-	! scope="col" | {{abbr|SOG|Shots on Goal}}
-	! scope="col" data-sort-type="number" | {{abbr|+/−|Plus/Minus}}
-	! scope="col" | {{abbr|PIM|Penalty minutes}}
-""".trimIndent())
+	println(formatter.formatSkaterTableHeader())
 
-	skaterStats.forEach { it ->
-		println("|-")
-		println("! scope=\"row\" style=\"text-align:left;\" | [[${getWikiName(it.name)}]]")
-		print("| ${it.gamesPlayed} || ${it.goals} || ${it.assists} || ${it.points} || ${it.shots} || ")
-		if (it.plusMinus!!.toInt() > 0) {
-			print("{{sort|${it.plusMinus}|+${it.plusMinus}}}")
-		} else if (it.plusMinus.toInt() < 0) {
-			print("{{sort|${it.plusMinus}|${it.plusMinus.replace("-", "–")}}}")
-		} else {
-			print("{{sort|${it.plusMinus}|${it.plusMinus}}}")
-		}
-		println(" || ${it.penaltyMinutes}")
+	skaterStats.forEach { stats ->
+		println(formatter.formatSkaterRow(stats))
 	}
 	println("|}")
 }
@@ -101,28 +81,7 @@ private fun printSkaterStats(team: Team, currentSeason: Season) {
 fun printGoalieStats(team: Team, currentSeason: Season) {
 	println("\n===Goaltenders===\n")
 
-	val tableHeader = """
-	{| class="wikitable sortable" style="text-align:center"
-	|-
-	|+ colspan="16" style="background:#fff; border-top:${team.topColor} 5px solid; border-bottom:${team.bottomColor} 5px solid;"|${currentSeason.type}<ref name="${team.toString().lowercase()}-goalie-stats" />
-	|-
-	! scope="col" | Player
-	! scope="col" | {{abbr|GP|Games played}}
-	! scope="col" | {{abbr|TOI|Time on ice}}
-	! scope="col" | {{abbr|W|Win}}
-	! scope="col" | {{abbr|L|Loss}}
-	! scope="col" | {{abbr|OT|Overtime losses}}
-	! scope="col" | {{abbr|SOL|Shootout losses}}
-	! scope="col" | {{abbr|GA|Goals against}}
-	! scope="col" | {{abbr|GAA|Goals against average}}
-	! scope="col" | {{abbr|SA|Shots against}}
-	! scope="col" | {{abbr|SV%|Save percentage}}
-	! scope="col" | {{abbr|SO|Shutouts}}
-	! scope="col" | {{abbr|G|Goals}}
-	! scope="col" | {{abbr|A|Assists}}
-	! scope="col" | {{abbr|PIM|Penalty minutes}}
-""".trimIndent()
-
+	val formatter = WikiTableFormatter(team, currentSeason)
 	val url = URI(GoalieUrl(currentSeason).getStatsUrl(team.teamNum)).toURL()
 	val text = url.readText()
 			.drop(2)
@@ -136,15 +95,13 @@ fun printGoalieStats(team: Team, currentSeason: Season) {
 			"Empty Net ",
 			"Totals "
 	)
-	println(tableHeader)
+	println(formatter.formatGoalieTableHeader())
 
 	sections.sections[0].data.forEach {
-		val goalie = it.row!!
+		val goalie = it.row
 
-		if (goalie.name !in namesNotToPrint && goalie.active == "1") {
-			println("|-")
-			println("! scope=\"row\" style=\"text-align:left;\" | [[${getWikiName(goalie.name)}]]")
-			println("| ${goalie.gamesPlayed} || ${goalie.minutesPlayed} || ${goalie.wins} || ${goalie.losses} || ${goalie.otLosses} || ${goalie.safeShootoutLosses} || ${goalie.goalsAgainst} || ${goalie.goalsAgainstAverage} || ${goalie.shots} || ${goalie.savePercentage} || ${goalie.shutouts} || ${goalie.goals} || ${goalie.assists} || ${goalie.penaltyMinutes}")
+		if (goalie != null && goalie.name !in namesNotToPrint && goalie.active == "1") {
+			println(formatter.formatGoalieRow(goalie))
 		}
 	}
 
