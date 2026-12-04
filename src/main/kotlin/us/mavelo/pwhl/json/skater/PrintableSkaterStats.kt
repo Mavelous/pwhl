@@ -9,10 +9,4 @@ data class PrintableSkaterStats(
 		val shots: String? = null,
 		val plusMinus: String? = null,
 		val penaltyMinutes: String? = null,
-) {
-	constructor(data: SkaterRow) :
-			this(data.name, data.gamesPlayed, data.goals, data.assists, data.points, data.shots, data.plusMinus, data.penaltyMinutes)
-
-	constructor(data: Team, name: String) :
-			this(name, data.gamesPlayed, data.goals, data.assists, data.points, data.shots, data.plusMinus, data.penaltyMinutes)
-}
+)

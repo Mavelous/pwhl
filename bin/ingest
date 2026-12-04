@@ -1,0 +1,23 @@
+#!/bin/sh
+
+continue_on_error=
+if [ "${1-}" = "--continue-on-error" ]; then
+    continue_on_error=--continue-on-error
+    shift
+fi
+
+if [ "$#" -eq 0 ]; then
+    echo "Usage: $0 [--continue-on-error] <game-id> [game-id ...]" >&2
+    exit 2
+fi
+
+for game_id do
+    case "$game_id" in
+        ''|*[!0-9]*|0)
+            echo "Invalid game id: $game_id" >&2
+            exit 2
+            ;;
+    esac
+done
+
+./gradlew --no-daemon run --args="ingest $continue_on_error $*"

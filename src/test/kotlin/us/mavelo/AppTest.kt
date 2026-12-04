@@ -3,6 +3,7 @@ package us.mavelo
 import us.mavelo.pwhl.Team
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class AppTest {
 
@@ -41,4 +42,46 @@ class AppTest {
 		assertEquals(input, getWikiName(input))
 	}
 
+	@Test
+	fun ingestGameIds_continuesAfterFailureAndReturnsFailedGameIds() {
+		val attemptedIds = mutableListOf<Long>()
+
+		val failures = ingestGameIds(
+			gameIds = listOf("212", "213", "214"),
+			continueOnError = true
+		) { gameId ->
+			attemptedIds += gameId
+			if (gameId == 213L) throw IllegalStateException("game summary unavailable")
+		}
+
+		assertEquals(listOf(212L, 213L, 214L), attemptedIds)
+		assertEquals(listOf(213L), failures)
+	}
+
+	@Test
+	fun ingestGameIds_withoutContinueFlagStopsAtFirstFailure() {
+		val attemptedIds = mutableListOf<Long>()
+
+		assertFailsWith<IllegalStateException> {
+			ingestGameIds(listOf("212", "213", "214"), continueOnError = false) { gameId ->
+				attemptedIds += gameId
+				if (gameId == 213L) throw IllegalStateException("game summary unavailable")
+			}
+		}
+
+		assertEquals(listOf(212L, 213L), attemptedIds)
+	}
+
+	@Test
+	fun ingestGameIds_validatesAllIdsBeforeIngestingAny() {
+		val attemptedIds = mutableListOf<Long>()
+
+		assertFailsWith<IllegalArgumentException> {
+			ingestGameIds(listOf("212", "not-an-id", "214"), continueOnError = true) {
+				attemptedIds += it
+			}
+		}
+
+		assertEquals(emptyList(), attemptedIds)
+	}
 }

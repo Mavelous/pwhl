@@ -1,7 +1,8 @@
 # PWHL Data Scraper
 
-This project is currently used to read data from the [PWHL's official stats website](lscluster.hockeytech.com),
-parse it, and output text in Wikipedia table format.  I use this to update the team season pages
+This project imports completed game summaries from the [PWHL's official stats feed](https://lscluster.hockeytech.com),
+stores each game's player statistics in Postgres, and generates Wikipedia table text from the stored data.
+I use this to update the team season pages
 (e.g., [2025–26 PWHL Minnesota season](https://en.wikipedia.org/wiki/2025–26_Minnesota_Frost_season)).
 
 ## Prerequisites
@@ -12,17 +13,30 @@ This software uses a Postgres database (currently `postgresql@19` installed via 
 
 This software is developed on a Mac.
 
-Issuing the `./gradlew run` command will run the program, which will output both Skater and Goalie
-stats for each team in the league.
+Flyway creates or updates the database schema automatically. Import completed game summaries by game
+ID; importing the same game again replaces its stored summary and player lines:
+
+```bash
+./gradlew run --args="ingest 364"
+./gradlew run --args="ingest 364 365 366"
+```
+
+By default, the program prints stored skater and goalie stats for all teams in the current season.
+Pass `wiki` explicitly to choose a season ID (from `Season.kt`):
+
+```bash
+./gradlew run --args="wiki 10"
+./gradlew run --args="wiki 10 SEA SAN"
+```
 
 If you want to run it for a specific team, you can pass the team "short code" as a command line argument.
-For example, to get data for the Minnesota Frost only, you would run:
+For example, to print the current season's stored data for the Minnesota Frost, run:
 
 ```bash
 ./gradlew run --args="MIN"
 ```
 
-You can also request multiple teams at the same time.  Example:
+Multiple teams can also be requested:
 
 ```bash
 ./gradlew run --args="MIN TOR"

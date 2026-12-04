@@ -26,6 +26,7 @@ class PlayerNameProcessorTest {
 			"Taylor House",
 		)
 
+		assertEquals(dabNames.toSet(), PlayerNameMappings.NAMES_REQUIRING_DISAMBIGUATION)
 		for (name in dabNames) {
 			val expected = "$name (ice hockey)|$name"
 			assertEquals(expected, processor.processWikiName(name))

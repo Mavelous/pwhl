@@ -47,13 +47,13 @@ class WikiTableFormatter(private val team: Team, private val season: Season) {
         appendLine("! scope=\"row\" style=\"text-align:left;\" | [[${getWikiName(skater.name)}]]")
         append("| ${skater.gamesPlayed} || ${skater.goals} || ${skater.assists} || ${skater.points} || ${skater.shots} || ")
         append(formatPlusMinus(skater.plusMinus))
-        appendLine(" || ${skater.penaltyMinutes}")
+        append(" || ${skater.penaltyMinutes}")
     }
 
     fun formatGoalieRow(goalie: GoalieRow): String = buildString {
         appendLine("|-")
         appendLine("! scope=\"row\" style=\"text-align:left;\" | [[${getWikiName(goalie.name)}]]")
-        appendLine("| ${goalie.gamesPlayed} || ${goalie.minutesPlayed} || ${goalie.wins} || ${goalie.losses} || ${goalie.otLosses} || ${goalie.safeShootoutLosses} || ${goalie.goalsAgainst} || ${goalie.goalsAgainstAverage} || ${goalie.shots} || ${goalie.savePercentage} || ${goalie.shutouts} || ${goalie.goals} || ${goalie.assists} || ${goalie.penaltyMinutes}")
+        append("| ${goalie.gamesPlayed} || ${goalie.minutesPlayed} || ${goalie.wins} || ${goalie.losses} || ${goalie.otLosses} || ${goalie.safeShootoutLosses} || ${goalie.goalsAgainst} || ${goalie.goalsAgainstAverage} || ${goalie.shots} || ${goalie.savePercentage} || ${goalie.shutouts} || ${goalie.goals} || ${goalie.assists} || ${goalie.penaltyMinutes}")
     }
 
     private fun formatPlusMinus(plusMinus: String?): String {

@@ -2,7 +2,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25
 
 plugins {
 	alias(libs.plugins.kotlin.jvm)
-	alias(libs.plugins.kotlin.serialization)
 	application
 
 	id("io.github.ben-manes.versions") version "0.67.0"
@@ -14,11 +13,7 @@ repositories {
 }
 
 dependencies {
-	implementation(libs.guava)
 	implementation(libs.kotlinx.serialization.json)
-	implementation(libs.gson)
-	implementation(libs.json)
-	implementation(libs.kotlin.reflect)
 	implementation(libs.flyway.core)
 	implementation(libs.flyway.database.postgresql)
 	implementation(libs.postgresql)

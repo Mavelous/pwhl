@@ -6,6 +6,7 @@ import us.mavelo.pwhl.json.goalie.GoalieRow
 import us.mavelo.pwhl.json.skater.PrintableSkaterStats
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class WikiTableFormatterTest {
@@ -63,6 +64,9 @@ class WikiTableFormatterTest {
         assertTrue(positiveRow.contains("{{sort|2|+2}}"))
         assertTrue(negativeRow.contains("{{sort|-2|–2}}"))
         assertTrue(neutralRow.contains("{{sort|0|0}}"))
+        assertFalse(positiveRow.endsWith("\n"))
+        assertFalse(negativeRow.endsWith("\n"))
+        assertFalse(neutralRow.endsWith("\n"))
     }
 
     @Test
@@ -99,6 +103,7 @@ class WikiTableFormatterTest {
 
         assertTrue(row.contains("[[Chloé Aurard]]"))
         assertTrue(row.contains("| 12 || 720 || 8 || 3 || 1 || 0 || 25 || 2.08 || 350 || .920 || 2 || 0 || 1 || 4"))
+        assertFalse(row.endsWith("\n"))
     }
 
     @Test
