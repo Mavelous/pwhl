@@ -21,6 +21,13 @@ ID; importing the same game again replaces its stored summary and player lines:
 ./gradlew run --args="ingest 364 365 366"
 ```
 
+Import games 1 through 364 in one run. Game IDs that fail to import are written
+one per line to `missing-game-summaries.txt` while processing continues:
+
+```bash
+./bin/ingest-all
+```
+
 By default, the program prints stored skater and goalie stats for all teams in the current season.
 Pass `wiki` explicitly to choose a season ID (from `Season.kt`):
 

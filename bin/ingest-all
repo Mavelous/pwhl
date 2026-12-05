@@ -1,0 +1,31 @@
+#!/bin/sh
+
+set -u
+
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$repo_root"
+
+missing_summaries=missing-game-summaries.txt
+error_log=$(mktemp)
+trap 'rm -f "$error_log"' 0
+trap 'exit 1' HUP INT TERM
+
+set --
+game_id=1
+while [ "$game_id" -le 364 ]; do
+    set -- "$@" "$game_id"
+    game_id=$((game_id + 1))
+done
+
+if ./bin/ingest --continue-on-error "$@" 2>"$error_log"; then
+    : > "$missing_summaries"
+    exit 0
+fi
+
+sed -n 's/^Failed to ingest game \([0-9][0-9]*\):.*/\1/p' "$error_log" > "$missing_summaries"
+cat "$error_log" >&2
+
+if [ -s "$missing_summaries" ]; then
+    printf 'Game IDs that could not be ingested were saved to %s\n' "$missing_summaries" >&2
+fi
+exit 1
