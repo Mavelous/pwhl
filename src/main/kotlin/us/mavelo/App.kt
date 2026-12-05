@@ -52,7 +52,7 @@ private fun displayWikiOutput(arguments: List<String>) {
 		Season.SEASON_2026_27_REGULAR_SEASON
 	} else {
 		Season.entries.find { it.id == seasonId }
-			?: throw IllegalArgumentException("Unknown season id: $seasonId")
+				?: throw IllegalArgumentException("Unknown season id: $seasonId")
 	}
 	val teamArguments = if (seasonId == null) arguments else arguments.drop(1)
 	displayStatsForTeams(teamArguments.toTypedArray(), season)
@@ -98,14 +98,14 @@ private fun ingestGameSummaries(gameIds: List<String>) {
 }
 
 internal fun ingestGameIds(
-	gameIds: List<String>,
-	continueOnError: Boolean,
-	ingest: (Long) -> Unit
+		gameIds: List<String>,
+		continueOnError: Boolean,
+		ingest: (Long) -> Unit,
 ): List<Long> {
 	require(gameIds.isNotEmpty()) { "Provide at least one completed game id to ingest" }
 	val parsedIds = gameIds.map { rawId ->
 		val gameId = rawId.toLongOrNull()
-			?: throw IllegalArgumentException("Invalid game id: $rawId")
+				?: throw IllegalArgumentException("Invalid game id: $rawId")
 		require(gameId > 0) { "Game id must be positive: $rawId" }
 		gameId
 	}

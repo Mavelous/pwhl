@@ -1,7 +1,6 @@
 package us.mavelo.pwhl.json.goalie
 
 data class GoalieRow(
-
 		var name: String? = null,
 		var gamesPlayed: String? = null,
 		var minutesPlayed: String? = null,

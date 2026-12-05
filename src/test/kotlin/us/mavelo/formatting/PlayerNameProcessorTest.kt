@@ -11,19 +11,19 @@ class PlayerNameProcessorTest {
 	@Test
 	fun processWikiName_returnsDabNameFormat() {
 		val dabNames = arrayOf(
-			"Abby Cook",
-			"Brittany Howard",
-			"Claire Thompson",
-			"Emily Brown",
-			"Emily Clark",
-			"Hannah Miller",
-			"Kateřina Mrázová",
-			"Lucy Morgan",
-			"Maggie Flaherty",
-			"Maureen Murphy",
-			"Sammy Davis",
-			"Taylor Baker",
-			"Taylor House",
+				"Abby Cook",
+				"Brittany Howard",
+				"Claire Thompson",
+				"Emily Brown",
+				"Emily Clark",
+				"Hannah Miller",
+				"Kateřina Mrázová",
+				"Lucy Morgan",
+				"Maggie Flaherty",
+				"Maureen Murphy",
+				"Sammy Davis",
+				"Taylor Baker",
+				"Taylor House",
 		)
 
 		assertEquals(dabNames.toSet(), PlayerNameMappings.NAMES_REQUIRING_DISAMBIGUATION)
@@ -36,20 +36,20 @@ class PlayerNameProcessorTest {
 	@Test
 	fun processWikiName_returnsCorrectWikiName() {
 		val inputs = arrayOf(
-			"Clair Degeorge",
-			"Daria Gredzen",
-			"Jessica Digirolamo",
-			"Kelly Ann Nadeau",
-			"Kathryn Reilly",
-			"Madison Samoskevich",
+				"Clair Degeorge",
+				"Daria Gredzen",
+				"Jessica Digirolamo",
+				"Kelly Ann Nadeau",
+				"Kathryn Reilly",
+				"Madison Samoskevich",
 		)
 		val expected = arrayOf(
-			"Clair DeGeorge",
-			"Darya Gredzen",
-			"Jessica DiGirolamo",
-			"Kelly-Ann Nadeau",
-			"Kate Reilly",
-			"Maddy Samoskevich",
+				"Clair DeGeorge",
+				"Darya Gredzen",
+				"Jessica DiGirolamo",
+				"Kelly-Ann Nadeau",
+				"Kate Reilly",
+				"Maddy Samoskevich",
 		)
 
 		assertEquals(inputs.toSet(), PlayerNameMappings.NAME_CORRECTIONS.keys)
@@ -61,20 +61,20 @@ class PlayerNameProcessorTest {
 	@Test
 	fun processWikiName_replacesWithAccentedName() {
 		val unaccentedNames = arrayOf(
-			"Chloe Aurard",
-			"Daniela Pejsova",
-			"Elizabeth Giguère",
-			"Klara Hymlarova",
-			"Maja Nylen Persson",
-			"Klara Peslarova",
+				"Chloe Aurard",
+				"Daniela Pejsova",
+				"Elizabeth Giguère",
+				"Klara Hymlarova",
+				"Maja Nylen Persson",
+				"Klara Peslarova",
 		)
 		val accentedNames = arrayOf(
-			"Chloé Aurard",
-			"Daniela Pejšová",
-			"Élizabeth Giguère",
-			"Klára Hymlárová",
-			"Maja Nylén Persson",
-			"Klára Peslarová",
+				"Chloé Aurard",
+				"Daniela Pejšová",
+				"Élizabeth Giguère",
+				"Klára Hymlárová",
+				"Maja Nylén Persson",
+				"Klára Peslarová",
 		)
 
 		assertEquals(unaccentedNames.toSet(), PlayerNameMappings.ACCENTED_NAMES.keys)

@@ -6,7 +6,7 @@ import us.mavelo.pwhl.json.goalie.GoalieRow
 import us.mavelo.pwhl.json.skater.PrintableSkaterStats
 
 class WikiTableFormatter(private val team: Team, private val season: Season) {
-    fun formatSkaterTableHeader(): String = """
+	fun formatSkaterTableHeader(): String = """
         {| class="wikitable sortable" style="text-align:center;"
         |+ style="background:#fff; border-top:${team.topColor} 5px solid; border-bottom:${team.bottomColor} 5px solid;"|${season.type}<ref name="${team.toString().lowercase()}-stats" />
         |-
@@ -20,7 +20,7 @@ class WikiTableFormatter(private val team: Team, private val season: Season) {
         ! scope="col" | {{abbr|PIM|Penalty minutes}}
     """.trimIndent()
 
-    fun formatGoalieTableHeader(): String = """
+	fun formatGoalieTableHeader(): String = """
         {| class="wikitable sortable" style="text-align:center"
         |-
         |+ colspan="16" style="background:#fff; border-top:${team.topColor} 5px solid; border-bottom:${team.bottomColor} 5px solid;"|${season.type}<ref name="${team.toString().lowercase()}-goalie-stats" />
@@ -42,29 +42,29 @@ class WikiTableFormatter(private val team: Team, private val season: Season) {
         ! scope="col" | {{abbr|PIM|Penalty minutes}}
     """.trimIndent()
 
-    fun formatSkaterRow(skater: PrintableSkaterStats): String = buildString {
-        appendLine("|-")
-        appendLine("! scope=\"row\" style=\"text-align:left;\" | [[${getWikiName(skater.name)}]]")
-        append("| ${skater.gamesPlayed} || ${skater.goals} || ${skater.assists} || ${skater.points} || ${skater.shots} || ")
-        append(formatPlusMinus(skater.plusMinus))
-        append(" || ${skater.penaltyMinutes}")
-    }
+	fun formatSkaterRow(skater: PrintableSkaterStats): String = buildString {
+		appendLine("|-")
+		appendLine("! scope=\"row\" style=\"text-align:left;\" | [[${getWikiName(skater.name)}]]")
+		append("| ${skater.gamesPlayed} || ${skater.goals} || ${skater.assists} || ${skater.points} || ${skater.shots} || ")
+		append(formatPlusMinus(skater.plusMinus))
+		append(" || ${skater.penaltyMinutes}")
+	}
 
-    fun formatGoalieRow(goalie: GoalieRow): String = buildString {
-        appendLine("|-")
-        appendLine("! scope=\"row\" style=\"text-align:left;\" | [[${getWikiName(goalie.name)}]]")
-        append("| ${goalie.gamesPlayed} || ${goalie.minutesPlayed} || ${goalie.wins} || ${goalie.losses} || ${goalie.otLosses} || ${goalie.safeShootoutLosses} || ${goalie.goalsAgainst} || ${goalie.goalsAgainstAverage} || ${goalie.shots} || ${goalie.savePercentage} || ${goalie.shutouts} || ${goalie.goals} || ${goalie.assists} || ${goalie.penaltyMinutes}")
-    }
+	fun formatGoalieRow(goalie: GoalieRow): String = buildString {
+		appendLine("|-")
+		appendLine("! scope=\"row\" style=\"text-align:left;\" | [[${getWikiName(goalie.name)}]]")
+		append("| ${goalie.gamesPlayed} || ${goalie.minutesPlayed} || ${goalie.wins} || ${goalie.losses} || ${goalie.otLosses} || ${goalie.safeShootoutLosses} || ${goalie.goalsAgainst} || ${goalie.goalsAgainstAverage} || ${goalie.shots} || ${goalie.savePercentage} || ${goalie.shutouts} || ${goalie.goals} || ${goalie.assists} || ${goalie.penaltyMinutes}")
+	}
 
-    private fun formatPlusMinus(plusMinus: String?): String {
-        val numericValue = plusMinus?.toIntOrNull() ?: 0
+	private fun formatPlusMinus(plusMinus: String?): String {
+		val numericValue = plusMinus?.toIntOrNull() ?: 0
 
-        return when {
-            numericValue > 0 -> "{{sort|$plusMinus|+$plusMinus}}"
-            numericValue < 0 -> "{{sort|$plusMinus|${plusMinus?.replace("-", "–")}}}"
-            else -> "{{sort|$plusMinus|$plusMinus}}"
-        }
-    }
+		return when {
+			numericValue > 0 -> "{{sort|$plusMinus|+$plusMinus}}"
+			numericValue < 0 -> "{{sort|$plusMinus|${plusMinus?.replace("-", "–")}}}"
+			else -> "{{sort|$plusMinus|$plusMinus}}"
+		}
+	}
 
-    private fun getWikiName(name: String?): String? = PlayerNameProcessor().processWikiName(name)
+	private fun getWikiName(name: String?): String? = PlayerNameProcessor().processWikiName(name)
 }

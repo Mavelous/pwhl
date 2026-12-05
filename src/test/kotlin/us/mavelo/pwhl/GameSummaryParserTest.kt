@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class GameSummaryParserTest {
-    private val response = """
+	private val response = """
         angular.callbacks._4({
           "details":{"id":364,"seasonId":"10","final":"1","GameDateISO8601":"2026-11-30T16:00:00-05:00"},
           "hasShootout":false,
@@ -29,38 +29,38 @@ class GameSummaryParserTest {
         })
     """.trimIndent()
 
-    @Test
-    fun parse_readsCompletedGameAndPlayerStatsFromJsonp() {
-        val summary = GameSummaryParser().parse("$response;")
+	@Test
+	fun parse_readsCompletedGameAndPlayerStatsFromJsonp() {
+		val summary = GameSummaryParser().parse("$response;")
 
-        assertEquals(364L, summary.gameId)
-        assertEquals(10, summary.seasonId)
-        assertEquals(8, summary.homeTeamNumber)
-        assertEquals(13, summary.visitingTeamNumber)
-        assertEquals(1, summary.homeGoals)
-        assertEquals(0, summary.visitingGoals)
-        assertEquals(3, summary.players.single { !it.isGoalie }.shots)
-        assertEquals(754, summary.players.single { !it.isGoalie }.iceTimeSeconds)
-        assertEquals("W", summary.players.single { it.playerId == "21" }.goalieResult)
-        assertEquals("L", summary.players.single { it.playerId == "22" }.goalieResult)
-    }
+		assertEquals(364L, summary.gameId)
+		assertEquals(10, summary.seasonId)
+		assertEquals(8, summary.homeTeamNumber)
+		assertEquals(13, summary.visitingTeamNumber)
+		assertEquals(1, summary.homeGoals)
+		assertEquals(0, summary.visitingGoals)
+		assertEquals(3, summary.players.single { !it.isGoalie }.shots)
+		assertEquals(754, summary.players.single { !it.isGoalie }.iceTimeSeconds)
+		assertEquals("W", summary.players.single { it.playerId == "21" }.goalieResult)
+		assertEquals("L", summary.players.single { it.playerId == "22" }.goalieResult)
+	}
 
-    @Test
-    fun parse_rejectsGamesThatAreNotFinal() {
-        val notFinal = response.replace("\"final\":\"1\"", "\"final\":\"0\"")
+	@Test
+	fun parse_rejectsGamesThatAreNotFinal() {
+		val notFinal = response.replace("\"final\":\"1\"", "\"final\":\"0\"")
 
-        assertFailsWith<IllegalArgumentException> { GameSummaryParser().parse(notFinal) }
-    }
+		assertFailsWith<IllegalArgumentException> { GameSummaryParser().parse(notFinal) }
+	}
 
-    @Test
-    fun parse_preservesOvertimeAndShootoutLossResultsFromGoalieLog() {
-        val responseWithOvertimeAndShootoutLosses = response
-            .replace("\"result\":\"W\"", "\"result\":\"OTL\"")
-            .replace("\"result\":\"L\"", "\"result\":\"SOL\"")
+	@Test
+	fun parse_preservesOvertimeAndShootoutLossResultsFromGoalieLog() {
+		val responseWithOvertimeAndShootoutLosses = response
+				.replace("\"result\":\"W\"", "\"result\":\"OTL\"")
+				.replace("\"result\":\"L\"", "\"result\":\"SOL\"")
 
-        val summary = GameSummaryParser().parse(responseWithOvertimeAndShootoutLosses)
+		val summary = GameSummaryParser().parse(responseWithOvertimeAndShootoutLosses)
 
-        assertEquals("OTL", summary.players.single { it.playerId == "21" }.goalieResult)
-        assertEquals("SOL", summary.players.single { it.playerId == "22" }.goalieResult)
-    }
+		assertEquals("OTL", summary.players.single { it.playerId == "21" }.goalieResult)
+		assertEquals("SOL", summary.players.single { it.playerId == "22" }.goalieResult)
+	}
 }

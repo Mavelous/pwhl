@@ -14,7 +14,6 @@ enum class Team(val teamNum: Int, val shortName: String, val topColor: String = 
 	VEGAS(12, "VGS", "#717237", "#FAAC2E"),
 	SAN_JOSE(13, "SAN", "#F69245", "#0774CE");
 
-
 	companion object {
 		fun fromShortName(shortName: String): Team? {
 			return values().find { it.shortName == shortName }

@@ -21,7 +21,8 @@ class AppInitializationTest {
 
 		// In the test classpath the org.postgresql.Driver stub does not implement java.sql.Driver, so a ClassCastException is expected
 		if (ex !is ClassCastException) {
-			fail($$"Expected ClassCastException but got ${ex.javaClass.name}: ${ex.message}".replace($$"${ex.javaClass.name}", ex.javaClass.name).replace($$"${ex.message}", ex.message ?: ""))
+			fail($$"Expected ClassCastException but got ${ex.javaClass.name}: ${ex.message}".replace($$"${ex.javaClass.name}", ex.javaClass.name).replace($$"${ex.message}", ex.message
+					?: ""))
 		}
 
 		val msg = ex.message ?: ""

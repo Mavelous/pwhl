@@ -7,9 +7,9 @@ class PlayerNameProcessor {
 		if (name == null) return null
 
 		return name
-			.let { disambiguateNames(it) }
-			.let { correctWikiName(it) }
-			.let { replaceAccents(it) }
+				.let { disambiguateNames(it) }
+				.let { correctWikiName(it) }
+				.let { replaceAccents(it) }
 	}
 
 	private fun disambiguateNames(name: String): String {

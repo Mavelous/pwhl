@@ -47,8 +47,8 @@ class AppTest {
 		val attemptedIds = mutableListOf<Long>()
 
 		val failures = ingestGameIds(
-			gameIds = listOf("212", "213", "214"),
-			continueOnError = true
+				gameIds = listOf("212", "213", "214"),
+				continueOnError = true
 		) { gameId ->
 			attemptedIds += gameId
 			if (gameId == 213L) throw IllegalStateException("game summary unavailable")

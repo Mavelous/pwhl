@@ -57,7 +57,7 @@ class DatabasePropertiesTest {
 	@Test
 	fun loadDatabaseProperties_withMissingPropertiesFile_throwsIllegalStateException() {
 		assertFailsWith<IllegalStateException>(
-			message = "Should throw IllegalStateException when properties file is not found"
+				message = "Should throw IllegalStateException when properties file is not found"
 		) {
 			loadDatabasePropertiesFromResource("nonexistent-file.properties")
 		}
@@ -90,7 +90,7 @@ class DatabasePropertiesTest {
 	@Test
 	fun dbConfigExtraction_throwsWhenUrlIsMissing() {
 		assertFailsWith<IllegalStateException>(
-			message = "Should throw IllegalStateException when db.url is missing"
+				message = "Should throw IllegalStateException when db.url is missing"
 		) {
 			extractDbUrl("application-missing-url.properties")
 		}
@@ -99,7 +99,7 @@ class DatabasePropertiesTest {
 	@Test
 	fun dbConfigExtraction_throwsWhenUsernameIsMissing() {
 		assertFailsWith<IllegalStateException>(
-			message = "Should throw IllegalStateException when db.username is missing"
+				message = "Should throw IllegalStateException when db.username is missing"
 		) {
 			extractDbUsername("application-missing-username.properties")
 		}
@@ -110,7 +110,7 @@ class DatabasePropertiesTest {
 	private fun loadDatabasePropertiesFromResource(resourceName: String): Map<String, String> {
 		val classLoader = DatabasePropertiesTest::class.java.classLoader
 		val resourceUrl = classLoader.getResource(resourceName)
-			?: throw IllegalStateException("$resourceName not found in classpath")
+				?: throw IllegalStateException("$resourceName not found in classpath")
 
 		val properties = java.util.Properties()
 		properties.load(resourceUrl.openStream())
