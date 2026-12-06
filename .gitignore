@@ -8,3 +8,5 @@ build
 
 # Ignore local configuration file
 .idea
+
+SUGGESTED_REFACTORINGS*
