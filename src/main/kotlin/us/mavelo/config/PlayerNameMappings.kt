@@ -23,6 +23,7 @@ object PlayerNameMappings {
 			"Jessica Digirolamo" to "Jessica DiGirolamo",
 			"Kelly Ann Nadeau" to "Kelly-Ann Nadeau",
 			"Kathryn Reilly" to "Kate Reilly",
+			"KK Harvey" to "Caroline Harvey",
 			"Madison Samoskevich" to "Maddy Samoskevich",
 	)
 

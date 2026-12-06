@@ -41,6 +41,7 @@ class PlayerNameProcessorTest {
 				"Jessica Digirolamo",
 				"Kelly Ann Nadeau",
 				"Kathryn Reilly",
+				"KK Harvey",
 				"Madison Samoskevich",
 		)
 		val expected = arrayOf(
@@ -49,6 +50,7 @@ class PlayerNameProcessorTest {
 				"Jessica DiGirolamo",
 				"Kelly-Ann Nadeau",
 				"Kate Reilly",
+				"Caroline Harvey",
 				"Maddy Samoskevich",
 		)
 
