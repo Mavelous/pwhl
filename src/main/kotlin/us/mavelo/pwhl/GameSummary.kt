@@ -35,6 +35,9 @@ data class GamePlayerSummary(
 		val goalsAgainst: Int,
 		val iceTimeSeconds: Int,
 		val goalieResult: String?,
+		val penalties: Int = 0,
+		val gameWinningGoals: Int = 0,
+		val overtimeGoals: Int = 0,
 )
 
 class GameSummaryParser {
@@ -71,6 +74,7 @@ class GameSummaryParser {
 		val lastPeriod = root.arrayValue("periods")
 				.mapNotNull { it.jsonObjectOrNull()?.get("info")?.jsonObjectOrNull()?.stringValue("id")?.toIntOrNull() }
 				.maxOrNull() ?: 3
+		val playerEvents = root.playerEvents()
 
 		val playerLines = mutableListOf<GamePlayerSummary>()
 		listOf(
@@ -78,7 +82,13 @@ class GameSummaryParser {
 				Triple(visitingTeamNumber, visitingTeam, false)
 		).forEach { (teamNumber, team, isHome) ->
 			team.playerArray("skaters").forEach { player ->
-				playerLines += player.toPlayerSummary(teamNumber, isGoalie = false)
+				val playerId = player.objectValue("info").stringValue("id")
+						?: error("Game summary player is missing an id")
+				playerLines += player.toPlayerSummary(
+						teamNumber,
+						isGoalie = false,
+						events = playerEvents[playerId] ?: PlayerGameEvents()
+				)
 			}
 
 			val goalieResults = team.arrayValue("goalieLog")
@@ -89,7 +99,13 @@ class GameSummaryParser {
 						if (result.isNullOrBlank()) null else id to result
 					}.toMap()
 			team.playerArray("goalies").forEach { player ->
-				val parsed = player.toPlayerSummary(teamNumber, isGoalie = true)
+				val playerId = player.objectValue("info").stringValue("id")
+						?: error("Game summary player is missing an id")
+				val parsed = player.toPlayerSummary(
+						teamNumber,
+						isGoalie = true,
+						events = playerEvents[playerId] ?: PlayerGameEvents()
+				)
 				val teamLost = if (isHome) homeGoals < visitingGoals else visitingGoals < homeGoals
 				val loggedResult = goalieResults[parsed.playerId]
 				val outcome = when {
@@ -145,7 +161,50 @@ class GameSummaryParser {
 		return value.toIntOrNull() ?: error("Game summary field '$key' is not an integer")
 	}
 
-	private fun JsonObject.toPlayerSummary(teamNumber: Int, isGoalie: Boolean): GamePlayerSummary {
+	private data class PlayerGameEvents(
+			val penalties: Int = 0,
+			val gameWinningGoals: Int = 0,
+			val overtimeGoals: Int = 0,
+	)
+
+	private fun JsonObject.playerEvents(): Map<String, PlayerGameEvents> {
+		val events = mutableMapOf<String, PlayerGameEvents>()
+		fun update(playerId: String, transform: (PlayerGameEvents) -> PlayerGameEvents) {
+			events[playerId] = transform(events[playerId] ?: PlayerGameEvents())
+		}
+
+		arrayValue("periods").forEach periodLoop@{ periodElement ->
+			val period = periodElement.jsonObjectOrNull() ?: return@periodLoop
+			val periodNumber = period["info"]?.jsonObjectOrNull()?.stringValue("id")?.toIntOrNull()
+			period.arrayValue("goals").forEach goalLoop@{ goalElement ->
+				val goal = goalElement.jsonObjectOrNull() ?: return@goalLoop
+				val scorerId = goal.objectValue("scoredBy").stringValue("id") ?: return@goalLoop
+				val properties = goal["properties"] as? JsonObject
+				val isGameWinningGoal = properties?.stringValue("isGameWinningGoal") == "1"
+				if (isGameWinningGoal || (periodNumber != null && periodNumber > 3)) {
+					update(scorerId) {
+						it.copy(
+								gameWinningGoals = it.gameWinningGoals + if (isGameWinningGoal) 1 else 0,
+								overtimeGoals = it.overtimeGoals + if (periodNumber != null && periodNumber > 3) 1 else 0
+						)
+					}
+				}
+			}
+			period.arrayValue("penalties").forEach penaltyLoop@{ penaltyElement ->
+				val penalty = penaltyElement.jsonObjectOrNull() ?: return@penaltyLoop
+				if (penalty["isBench"].stringValue() == "true") return@penaltyLoop
+				val playerId = penalty.objectValue("takenBy").stringValue("id") ?: return@penaltyLoop
+				update(playerId) { it.copy(penalties = it.penalties + 1) }
+			}
+		}
+		return events
+	}
+
+	private fun JsonObject.toPlayerSummary(
+			teamNumber: Int,
+			isGoalie: Boolean,
+			events: PlayerGameEvents,
+	): GamePlayerSummary {
 		val info = objectValue("info")
 		val stats = objectValue("stats")
 		val firstName = info.stringValue("firstName").orEmpty()
@@ -173,7 +232,10 @@ class GameSummaryParser {
 				shotsAgainst = stats.intValue("shotsAgainst"),
 				goalsAgainst = stats.intValue("goalsAgainst"),
 				iceTimeSeconds = time?.toSeconds() ?: 0,
-				goalieResult = null
+				goalieResult = null,
+				penalties = events.penalties,
+				gameWinningGoals = events.gameWinningGoals,
+				overtimeGoals = events.overtimeGoals
 		)
 	}
 

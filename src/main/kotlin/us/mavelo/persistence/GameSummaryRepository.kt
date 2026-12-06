@@ -1,9 +1,13 @@
 package us.mavelo.persistence
 
 import us.mavelo.pwhl.GameSummary
+import us.mavelo.pwhl.GamePlayerMilestoneStats
+import us.mavelo.pwhl.PlayerMilestone
+import us.mavelo.pwhl.PlayerMilestoneCalculator
 import us.mavelo.pwhl.json.goalie.GoalieRow
 import us.mavelo.pwhl.json.skater.PrintableSkaterStats
 import java.sql.Connection
+import java.time.LocalDate
 import java.util.Locale
 
 class GameSummaryRepository(private val connectionProvider: () -> Connection) {
@@ -71,9 +75,9 @@ class GameSummaryRepository(private val connectionProvider: () -> Connection) {
 							game_id, player_id, team_id, is_goalie, goals, assists, points,
 							shots, plus_minus, penalty_minutes, hits, blocked_shots,
 							faceoff_attempts, faceoff_wins, saves, shots_against, goals_against,
-							ice_time_seconds, goalie_result
+							ice_time_seconds, goalie_result, penalties, game_winning_goals, overtime_goals
 						)
-						SELECT ?, ?, teams.id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+						SELECT ?, ?, teams.id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
 						FROM teams
 						WHERE teams.team_number = ?
 						""".trimIndent()
@@ -96,7 +100,10 @@ class GameSummaryRepository(private val connectionProvider: () -> Connection) {
 						it.setInt(16, player.goalsAgainst)
 						it.setInt(17, player.iceTimeSeconds)
 						it.setString(18, player.goalieResult)
-						it.setInt(19, player.teamNumber)
+						it.setInt(19, player.penalties)
+						it.setInt(20, player.gameWinningGoals)
+						it.setInt(21, player.overtimeGoals)
+						it.setInt(22, player.teamNumber)
 						check(it.executeUpdate() == 1) {
 							"Could not store player ${player.playerId} for game ${summary.gameId}: team reference is missing"
 						}
@@ -147,6 +154,68 @@ class GameSummaryRepository(private val connectionProvider: () -> Connection) {
 								)
 							}
 						}
+					}
+				}
+			}
+
+	fun loadMilestones(teamNumber: Int, seasonId: Int): List<PlayerMilestone> =
+			connectionProvider().use { connection ->
+				connection.prepareStatement(
+						"""
+				WITH requested_players AS (
+					SELECT DISTINCT current_statistics.player_id
+					FROM game_player_statistics current_statistics
+					JOIN games current_game ON current_game.game_id = current_statistics.game_id
+					JOIN seasons current_season ON current_season.id = current_game.season_id
+					JOIN teams current_team ON current_team.id = current_statistics.team_id
+					WHERE current_team.team_number = ? AND current_season.season_id = ?
+				)
+				SELECT g.game_id, s.season_id, s.season_type,
+					LEFT(g.summary_json #>> '{details,GameDateISO8601}', 10) AS local_game_date,
+					t.team_number,
+					p.player_id, p.name, gps.is_goalie, gps.ice_time_seconds, gps.goals,
+					gps.assists, gps.penalties, gps.game_winning_goals, gps.overtime_goals,
+					gps.goalie_result
+				FROM game_player_statistics gps
+				JOIN players p ON p.player_id = gps.player_id
+				JOIN games g ON g.game_id = gps.game_id
+				JOIN teams t ON t.id = gps.team_id
+				JOIN seasons s ON s.id = g.season_id
+				WHERE s.season_id <= ?
+					AND gps.player_id IN (SELECT player_id FROM requested_players)
+				ORDER BY g.game_date, g.game_id, p.player_id
+				""".trimIndent()
+				).use { statement ->
+					statement.setInt(1, teamNumber)
+					statement.setInt(2, seasonId)
+					statement.setInt(3, seasonId)
+					statement.executeQuery().use { rows ->
+						val stats = buildList {
+							while (rows.next()) {
+								val gameDate = rows.getString("local_game_date")?.let(LocalDate::parse)
+										?: error("Game ${rows.getLong("game_id")} is missing its date")
+								add(
+										GamePlayerMilestoneStats(
+												gameId = rows.getLong("game_id"),
+												seasonId = rows.getInt("season_id"),
+												seasonType = rows.getString("season_type"),
+												gameDate = gameDate,
+												teamNumber = rows.getInt("team_number"),
+												playerId = rows.getString("player_id"),
+												playerName = rows.getString("name"),
+												isGoalie = rows.getBoolean("is_goalie"),
+												iceTimeSeconds = rows.getInt("ice_time_seconds"),
+												goals = rows.getInt("goals"),
+												assists = rows.getInt("assists"),
+												penalties = rows.getInt("penalties"),
+												gameWinningGoals = rows.getInt("game_winning_goals"),
+												overtimeGoals = rows.getInt("overtime_goals"),
+												goalieResult = rows.getString("goalie_result")
+										)
+								)
+							}
+						}
+						PlayerMilestoneCalculator().calculate(stats, teamNumber, seasonId)
 					}
 				}
 			}

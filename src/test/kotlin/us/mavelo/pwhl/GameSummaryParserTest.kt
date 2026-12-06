@@ -25,7 +25,16 @@ class GameSummaryParserTest {
               "stats":{"timeOnIce":"60:00","shotsAgainst":30,"goalsAgainst":1,"saves":29}}],
             "goalieLog":[{"info":{"id":22},"result":"L"}]
           },
-          "periods":[{"info":{"id":"3"}}]
+          "periods":[
+            {"info":{"id":"3"},"goals":[
+            ],"penalties":[
+              {"takenBy":{"id":20},"isBench":false},
+              {"takenBy":{"id":20},"isBench":true}
+            ]},
+            {"info":{"id":"4"},"goals":[
+              {"scoredBy":{"id":20},"properties":{"isGameWinningGoal":"1"}}
+            ]}
+          ]
         })
     """.trimIndent()
 
@@ -41,8 +50,11 @@ class GameSummaryParserTest {
 		assertEquals(0, summary.visitingGoals)
 		assertEquals(3, summary.players.single { !it.isGoalie }.shots)
 		assertEquals(754, summary.players.single { !it.isGoalie }.iceTimeSeconds)
+		assertEquals(1, summary.players.single { !it.isGoalie }.penalties)
+		assertEquals(1, summary.players.single { !it.isGoalie }.gameWinningGoals)
+		assertEquals(1, summary.players.single { !it.isGoalie }.overtimeGoals)
 		assertEquals("W", summary.players.single { it.playerId == "21" }.goalieResult)
-		assertEquals("L", summary.players.single { it.playerId == "22" }.goalieResult)
+		assertEquals("OTL", summary.players.single { it.playerId == "22" }.goalieResult)
 	}
 
 	@Test

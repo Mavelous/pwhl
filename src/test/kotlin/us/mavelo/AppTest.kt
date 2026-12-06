@@ -37,6 +37,20 @@ class AppTest {
 	}
 
 	@Test
+	fun getRequestedTeams_acceptsOneOrMoreCaseInsensitiveShortNames() {
+		assertEquals(
+				listOf(Team.MINNESOTA, Team.TORONTO),
+				getRequestedTeams(listOf("min", "TOR"))
+		)
+	}
+
+	@Test
+	fun getRequestedTeams_rejectsMissingOrUnknownShortNames() {
+		assertFailsWith<IllegalArgumentException> { getRequestedTeams(emptyList()) }
+		assertFailsWith<IllegalArgumentException> { getRequestedTeams(listOf("ABC")) }
+	}
+
+	@Test
 	fun getWikiName_delegatesToProcessor_returnsSameNameWhenUnknown() {
 		val input = "Some Unknown Player"
 		assertEquals(input, getWikiName(input))

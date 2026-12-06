@@ -29,11 +29,23 @@ one per line to `missing-game-summaries.txt` while processing continues:
 ```
 
 By default, the program prints stored skater and goalie stats for all teams in the current season.
+It also generates a milestone table from imported game events and career statistics. Milestones
+include games played, goals, assists, penalties, game-winning and overtime goals for skaters, and
+games, wins, losses, overtime/shootout losses, goals and assists for goalies.
+Career milestones depend on the database containing the player's prior PWHL game summaries;
+migration V7 backfills event counts from summaries already stored.
 Pass `wiki` explicitly to choose a season ID (from `Season.kt`):
 
 ```bash
 ./gradlew run --args="wiki 10"
 ./gradlew run --args="wiki 10 SEA SAN"
+```
+
+Print only the current season's milestones for one or more teams with `bin/milestones`:
+
+```bash
+./bin/milestones MIN
+./bin/milestones MIN TOR
 ```
 
 If you want to run it for a specific team, you can pass the team "short code" as a command line argument.

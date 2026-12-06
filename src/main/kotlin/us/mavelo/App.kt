@@ -22,6 +22,7 @@ fun main(args: Array<String>) {
 	when (args.firstOrNull()) {
 		"ingest" -> ingestGameSummaries(args.drop(1))
 		"wiki" -> displayWikiOutput(args.drop(1))
+		"milestones" -> displayMilestoneOutput(args.drop(1))
 		else -> displayWikiOutput(args.toList())
 	}
 }
@@ -58,6 +59,26 @@ private fun displayWikiOutput(arguments: List<String>) {
 	displayStatsForTeams(teamArguments.toTypedArray(), season)
 }
 
+private fun displayMilestoneOutput(arguments: List<String>) {
+	val teams = getRequestedTeams(arguments)
+	val season = Season.SEASON_2026_27_REGULAR_SEASON
+	val repository = gameSummaryRepository()
+
+	teams.forEach { team ->
+		println("[${team.shortName}]")
+		println(WikiTableFormatter(team, season).formatMilestones(repository.loadMilestones(team.teamNum, season.id)))
+		println()
+	}
+}
+
+internal fun getRequestedTeams(shortNames: List<String>): List<Team> {
+	require(shortNames.isNotEmpty()) { "Provide at least one team short name" }
+	return shortNames.map { shortName ->
+		Team.entries.firstOrNull { it.shortName.equals(shortName, ignoreCase = true) }
+				?: throw IllegalArgumentException("Unknown team short name: $shortName")
+	}.distinct()
+}
+
 private fun displayStatsForTeams(args: Array<String>, currentSeason: Season) {
 	val teams: List<Team> = getTeamsFromArgs(args)
 	if (teams.isEmpty()) return
@@ -77,6 +98,8 @@ private fun displayStatsForTeams(args: Array<String>, currentSeason: Season) {
 			println(formatter.formatGoalieRow(it))
 		}
 		println("|}")
+		println()
+		println(formatter.formatMilestones(repository.loadMilestones(team.teamNum, currentSeason.id)))
 		println("\n")
 	}
 }

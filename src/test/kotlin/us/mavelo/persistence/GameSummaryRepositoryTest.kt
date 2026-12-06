@@ -53,7 +53,7 @@ class GameSummaryRepositoryTest {
 				mapOf<Int, Any?>(
 						1 to 364L, 2 to "20", 3 to false, 4 to 1, 5 to 2, 6 to 3, 7 to 4, 8 to 1,
 						9 to 2, 10 to 3, 11 to 1, 12 to 6, 13 to 4, 14 to 0, 15 to 0, 16 to 0,
-						17 to 754, 18 to null, 19 to 8
+						17 to 754, 18 to null, 19 to 0, 20 to 0, 21 to 0, 22 to 8
 				),
 				playerInserts.first().parameters
 		)
@@ -61,7 +61,7 @@ class GameSummaryRepositoryTest {
 				mapOf<Int, Any?>(
 						1 to 364L, 2 to "21", 3 to true, 4 to 0, 5 to 0, 6 to 0, 7 to 0, 8 to 0,
 						9 to 0, 10 to 0, 11 to 0, 12 to 0, 13 to 0, 14 to 20, 15 to 20, 16 to 0,
-						17 to 3600, 18 to "W", 19 to 8
+						17 to 3600, 18 to "W", 19 to 0, 20 to 0, 21 to 0, 22 to 8
 				),
 				playerInserts.last().parameters
 		)
@@ -135,6 +135,43 @@ class GameSummaryRepositoryTest {
 		val database = FakeDatabase()
 
 		assertTrue(GameSummaryRepository(database::connection).loadSkaters(99, 10).isEmpty())
+	}
+
+	@Test
+	fun loadMilestonesMapsGameRowsAndUsesTheRequestedSeason() {
+		val database = FakeDatabase(
+				queryRows = listOf(
+						mapOf(
+								"game_id" to 900L,
+								"season_id" to 10,
+								"season_type" to "Regular Season",
+								"local_game_date" to "2026-11-30",
+								"team_number" to 8,
+								"player_id" to "20",
+								"name" to "Skater One",
+								"is_goalie" to false,
+								"ice_time_seconds" to 754,
+								"goals" to 1,
+								"assists" to 0,
+								"penalties" to 0,
+								"game_winning_goals" to 0,
+								"overtime_goals" to 0,
+								"goalie_result" to null
+						)
+				)
+		)
+
+		val milestones = GameSummaryRepository(database::connection).loadMilestones(8, 10)
+
+		assertEquals(listOf("1st career PWHL goal", "1st career PWHL game"), milestones.map { it.description })
+		assertEquals(900L, milestones.first().gameId)
+		assertEquals(java.time.LocalDate.of(2026, 11, 30), milestones.first().gameDate)
+		val query = database.statements.single()
+		assertEquals(mapOf<Int, Any?>(1 to 8, 2 to 10, 3 to 10), query.parameters)
+		assertTrue(query.sql.contains("s.season_id <= ?"))
+		assertTrue(query.sql.contains("requested_players"))
+		assertTrue(database.closed)
+		assertTrue(query.closed)
 	}
 
 	@Test
@@ -373,6 +410,9 @@ class GameSummaryRepositoryTest {
 				"next" -> ++rowIndex < rows.size
 				"getString" -> rows[rowIndex][args[0] as String]?.toString()
 				"getInt" -> (rows[rowIndex][args[0] as String] as? Number)?.toInt() ?: 0
+				"getLong" -> (rows[rowIndex][args[0] as String] as? Number)?.toLong() ?: 0L
+				"getDate" -> rows[rowIndex][args[0] as String] as? java.sql.Date
+				"getBoolean" -> rows[rowIndex][args[0] as String] as? Boolean ?: false
 				"close" -> {
 					closed = true
 					null

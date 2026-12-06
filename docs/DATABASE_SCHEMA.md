@@ -20,7 +20,8 @@ their views. Current season totals are derived from game-level records.
 - **Purpose**: One player's statistics for one game and team
 - **Key Columns**: `game_id`, `player_id`, `team_id` (references `teams.id`), `is_goalie`
 - **Statistics**: Skater scoring, shots, plus/minus, penalties, hits, blocks and faceoffs; goalie
-  saves, shots against, goals against, playing time and game result
+  saves, shots against, goals against, playing time and game result. Penalty counts, game-winning
+  goals and overtime goals are recorded from the summary's event logs for milestone reporting.
 - **Constraints**: Composite primary key prevents duplicate player lines for a game
 
 ## Tables
@@ -51,3 +52,4 @@ their views. Current season totals are derived from game-level records.
 - **V4**: Adds game-level summary and player-statistics tables with surrogate reference keys
 - **V5**: Removes unused cumulative statistics tables and views
 - **V6**: Restores overtime and shootout goalie results from stored game summaries
+- **V7**: Adds penalty, game-winning-goal and overtime-goal counts to game player statistics

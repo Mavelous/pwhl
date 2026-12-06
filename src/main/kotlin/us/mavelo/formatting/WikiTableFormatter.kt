@@ -1,11 +1,102 @@
 package us.mavelo.formatting
 
+import us.mavelo.pwhl.PlayerMilestone
 import us.mavelo.pwhl.Season
 import us.mavelo.pwhl.Team
 import us.mavelo.pwhl.json.goalie.GoalieRow
 import us.mavelo.pwhl.json.skater.PrintableSkaterStats
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class WikiTableFormatter(private val team: Team, private val season: Season) {
+	fun formatMilestones(milestones: List<PlayerMilestone>): String = buildString {
+		appendLine("===Milestones===")
+		appendLine()
+		appendLine("{| class=\"wikitable\"")
+		appendLine("|+ style=\"background:#FFFFFF; border-top:${team.topColor} 5px solid; border-bottom:${team.bottomColor} 5px solid;\"|${season.type}")
+		appendLine("|-")
+		appendLine("! scope=\"col\" | Date")
+		appendLine("! scope=\"col\" | Player")
+		appendLine("! scope=\"col\" | Milestone")
+
+		milestones.groupBy { it.gameId }.values.forEach { gameMilestones ->
+			val date = gameMilestones.first().gameDate.format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US))
+			val firstGameMilestones = gameMilestones.filter { it.description == "1st career PWHL game" }
+			val otherMilestones = gameMilestones.filterNot { it.description == "1st career PWHL game" }
+			val playerMilestones = otherMilestones.groupBy { it.playerId }.values
+					.map { it.sortedWith(milestoneComparator()) }
+					.sortedWith(playerMilestoneGroupComparator())
+			var firstRow = true
+			playerMilestones.forEach { milestonesForPlayer ->
+				val playerName = getWikiName(milestonesForPlayer.first().playerName)
+				milestonesForPlayer.forEachIndexed { index, milestone ->
+					appendLine("|-")
+					if (firstRow) {
+						appendLine("! scope=\"rowgroup\" rowspan=\"${gameMilestones.size}\" | $date<ref group=\"Box\" name=\"game-${gameMilestones.first().gameId}\" />")
+						firstRow = false
+					}
+					if (index == 0) {
+						appendLine("| rowspan=\"${milestonesForPlayer.size}\" | [[$playerName]] || ${milestone.description}")
+					} else {
+						appendLine("| ${milestone.description}")
+					}
+				}
+			}
+			if (firstGameMilestones.isNotEmpty()) {
+				firstGameMilestones.sortedWith(playerNameComparator()).forEachIndexed { index, milestone ->
+					appendLine("|-")
+					if (firstRow) {
+						appendLine("! scope=\"rowgroup\" rowspan=\"${gameMilestones.size}\" | $date<ref group=\"Box\" name=\"game-${milestone.gameId}\" />")
+						firstRow = false
+					}
+					if (index == 0) {
+						appendLine("| [[${getWikiName(milestone.playerName)}]] || rowspan=\"${firstGameMilestones.size}\" | ${milestone.description}")
+					} else {
+						appendLine("| [[${getWikiName(milestone.playerName)}]]")
+					}
+				}
+			}
+		}
+		append("|}")
+	}
+
+	private fun String.lastNameSortKey(): String = substringAfterLast(' ').lowercase(Locale.ROOT)
+
+	private fun playerNameComparator(): Comparator<PlayerMilestone> =
+			compareBy<PlayerMilestone> { it.playerName.lastNameSortKey() }
+					.thenBy { it.playerName.lowercase(Locale.ROOT) }
+					.thenBy { it.playerId }
+
+	private fun milestoneComparator(): Comparator<PlayerMilestone> =
+			compareBy<PlayerMilestone> { it.description.statRank() }
+					.thenByDescending { it.description.milestoneNumber() }
+					.thenBy { it.description }
+
+	private fun playerMilestoneGroupComparator(): Comparator<List<PlayerMilestone>> =
+			compareBy<List<PlayerMilestone>> { it.first().description.statRank() }
+					.thenByDescending { it.first().description.milestoneNumber() }
+					.thenComparator { left, right -> playerNameComparator().compare(left.first(), right.first()) }
+
+	private fun String.milestoneNumber(): Int =
+			Regex("""^(\d+)(?:st|nd|rd|th)\b""").find(this)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+
+	private fun String.statRank(): Int {
+		val stat = substringAfter(" PWHL").removePrefix(" playoff ").trim()
+		return when (stat) {
+			"goal" -> 0
+			"game-winning goal" -> 1
+			"assist" -> 2
+			"overtime goal" -> 3
+			"win" -> 4
+			"loss" -> 5
+			"overtime loss" -> 6
+			"shootout loss" -> 7
+			"penalty" -> 8
+			"game" -> 9
+			else -> Int.MAX_VALUE
+		}
+	}
+
 	fun formatSkaterTableHeader(): String = """
         {| class="wikitable sortable" style="text-align:center;"
         |+ style="background:#fff; border-top:${team.topColor} 5px solid; border-bottom:${team.bottomColor} 5px solid;"|${season.type}<ref name="${team.toString().lowercase()}-stats" />
