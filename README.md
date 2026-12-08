@@ -41,6 +41,18 @@ Pass `wiki` explicitly to choose a season ID (from `Season.kt`):
 ./gradlew run --args="wiki 10 SEA SAN"
 ```
 
+Print league-wide scoring leaders, goaltending leaders, and attendance for a season:
+
+```bash
+./bin/stats
+./bin/stats 8
+```
+
+Scoring leaders show the top 10 scoring ranks, including ties; goaltending leaders show the top
+five by goals-against average, including ties.
+Attendance is calculated from the home-game attendance field in imported game summaries.
+Games without a reported attendance are omitted from the attendance table.
+
 Print only the current season's milestones for one or more teams with `bin/milestones`:
 
 ```bash

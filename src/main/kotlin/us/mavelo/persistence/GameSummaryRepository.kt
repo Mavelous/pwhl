@@ -1,9 +1,12 @@
 package us.mavelo.persistence
 
 import us.mavelo.pwhl.GameSummary
+import us.mavelo.pwhl.GoaltendingLeader
 import us.mavelo.pwhl.GamePlayerMilestoneStats
 import us.mavelo.pwhl.PlayerMilestone
 import us.mavelo.pwhl.PlayerMilestoneCalculator
+import us.mavelo.pwhl.ScoringLeader
+import us.mavelo.pwhl.TeamAttendance
 import us.mavelo.pwhl.json.goalie.GoalieRow
 import us.mavelo.pwhl.json.skater.PrintableSkaterStats
 import java.sql.Connection
@@ -116,6 +119,183 @@ class GameSummaryRepository(private val connectionProvider: () -> Connection) {
 			}
 		}
 	}
+
+	fun loadScoringLeaders(seasonId: Int): List<ScoringLeader> =
+			connectionProvider().use { connection ->
+				connection.prepareStatement(
+						"""
+				WITH scoring_totals AS (
+					SELECT p.player_id, p.name,
+						STRING_AGG(DISTINCT t.short_name, '/' ORDER BY t.short_name) AS teams,
+						COUNT(*) AS games_played, SUM(gps.goals) AS goals,
+						SUM(gps.assists) AS assists, SUM(gps.points) AS points,
+						SUM(gps.plus_minus) AS plus_minus,
+						SUM(gps.penalty_minutes) AS penalty_minutes
+					FROM game_player_statistics gps
+					JOIN players p ON p.player_id = gps.player_id
+					JOIN games g ON g.game_id = gps.game_id
+					JOIN teams t ON t.id = gps.team_id
+					JOIN seasons s ON s.id = g.season_id
+					WHERE s.season_id = ? AND gps.is_goalie = FALSE
+					GROUP BY p.player_id, p.name
+				),
+				ranked_scoring AS (
+					SELECT scoring_totals.*,
+						RANK() OVER (ORDER BY points DESC, goals DESC, assists DESC) AS scoring_rank
+					FROM scoring_totals
+				)
+				SELECT *
+				FROM ranked_scoring
+				WHERE scoring_rank <= 10
+				ORDER BY points DESC, goals DESC, assists DESC, name
+				""".trimIndent()
+				).use { statement ->
+					statement.setInt(1, seasonId)
+					statement.executeQuery().use { rows ->
+						buildList {
+							while (rows.next()) {
+								add(
+										ScoringLeader(
+												name = rows.getString("name"),
+												teams = rows.getString("teams"),
+												gamesPlayed = rows.getInt("games_played"),
+												goals = rows.getInt("goals"),
+												assists = rows.getInt("assists"),
+												points = rows.getInt("points"),
+												plusMinus = rows.getInt("plus_minus"),
+												penaltyMinutes = rows.getInt("penalty_minutes")
+										)
+								)
+							}
+						}
+					}
+				}
+			}
+
+	fun loadGoaltendingLeaders(seasonId: Int): List<GoaltendingLeader> =
+			connectionProvider().use { connection ->
+				connection.prepareStatement(
+						"""
+				WITH goalie_totals AS (
+					SELECT p.player_id, p.name,
+						STRING_AGG(DISTINCT t.short_name, '/' ORDER BY t.short_name) AS teams,
+						COUNT(*) AS games_played,
+						COUNT(*) FILTER (WHERE gps.goalie_result = 'W') AS wins,
+						COUNT(*) FILTER (WHERE gps.goalie_result = 'L') AS losses,
+						COUNT(*) FILTER (WHERE gps.goalie_result = 'OTL') AS overtime_losses,
+						SUM(gps.ice_time_seconds) AS ice_time_seconds,
+						SUM(gps.goals_against) AS goals_against,
+						SUM(gps.shots_against) AS shots_against,
+						SUM(gps.saves) AS saves,
+						COUNT(*) FILTER (WHERE gps.goals_against = 0) AS shutouts
+					FROM game_player_statistics gps
+					JOIN players p ON p.player_id = gps.player_id
+					JOIN games g ON g.game_id = gps.game_id
+					JOIN teams t ON t.id = gps.team_id
+					JOIN seasons s ON s.id = g.season_id
+					WHERE s.season_id = ? AND gps.is_goalie = TRUE AND gps.ice_time_seconds > 0
+					GROUP BY p.player_id, p.name
+				),
+				ranked_goalies AS (
+					SELECT goalie_totals.*,
+						RANK() OVER (
+							ORDER BY goals_against::NUMERIC / ice_time_seconds,
+								COALESCE(saves::NUMERIC / NULLIF(shots_against, 0), 0) DESC,
+								wins DESC, games_played
+						) AS goalie_rank
+					FROM goalie_totals
+				)
+				SELECT *
+				FROM ranked_goalies
+				WHERE goalie_rank <= 5
+				ORDER BY goals_against::NUMERIC / ice_time_seconds,
+					COALESCE(saves::NUMERIC / NULLIF(shots_against, 0), 0) DESC,
+					wins DESC, games_played, name
+				""".trimIndent()
+				).use { statement ->
+					statement.setInt(1, seasonId)
+					statement.executeQuery().use { rows ->
+						buildList {
+							while (rows.next()) {
+								val seconds = rows.getLong("ice_time_seconds")
+								val goalsAgainst = rows.getInt("goals_against")
+								val shotsAgainst = rows.getInt("shots_against")
+								val saves = rows.getInt("saves")
+								add(
+										GoaltendingLeader(
+												name = rows.getString("name"),
+												teams = rows.getString("teams"),
+												gamesPlayed = rows.getInt("games_played"),
+												timeOnIce = seconds.toMinutesAndSeconds(),
+												wins = rows.getInt("wins"),
+												losses = rows.getInt("losses"),
+												overtimeLosses = rows.getInt("overtime_losses"),
+												goalsAgainst = goalsAgainst,
+												shutouts = rows.getInt("shutouts"),
+												savePercentage = if (shotsAgainst == 0) "0.000" else
+													String.format(Locale.US, "%.3f", saves.toDouble() / shotsAgainst),
+												goalsAgainstAverage = if (seconds == 0L) "0.00" else
+													String.format(Locale.US, "%.2f", goalsAgainst * 3600.0 / seconds)
+										)
+								)
+							}
+						}
+					}
+				}
+			}
+
+	fun loadAttendance(seasonId: Int): List<TeamAttendance> =
+			connectionProvider().use { connection ->
+				connection.prepareStatement(
+						"""
+				WITH game_attendance AS (
+					SELECT g.home_team_id AS team_id, g.game_date, g.game_id,
+						NULLIF(
+							REGEXP_REPLACE(
+								COALESCE(
+									g.summary_json #>> '{details,attendance}',
+									g.summary_json #>> '{details,Attendance}',
+									g.summary_json #>> '{details,attendanceNumber}'
+								),
+								'[^0-9]', '', 'g'
+							),
+							''
+						)::BIGINT AS attendance
+					FROM games g
+					JOIN seasons s ON s.id = g.season_id
+					WHERE s.season_id = ?
+				)
+				SELECT t.short_name, COUNT(*) AS games_played,
+					SUM(ga.attendance) AS total_attendance,
+					ROUND(AVG(ga.attendance))::BIGINT AS average_attendance,
+					STRING_AGG(ga.attendance::TEXT, '|' ORDER BY ga.game_date, ga.game_id) AS attendance_values
+				FROM game_attendance ga
+				JOIN teams t ON t.id = ga.team_id
+				WHERE ga.attendance IS NOT NULL
+				GROUP BY t.team_number, t.short_name
+				ORDER BY ROUND(AVG(ga.attendance)) DESC, t.team_number
+				""".trimIndent()
+				).use { statement ->
+					statement.setInt(1, seasonId)
+					statement.executeQuery().use { rows ->
+						buildList {
+							while (rows.next()) {
+								add(
+										TeamAttendance(
+												team = rows.getString("short_name"),
+												gamesPlayed = rows.getInt("games_played"),
+												totalAttendance = rows.getLong("total_attendance"),
+												averageAttendance = rows.getLong("average_attendance"),
+												attendanceValues = rows.getString("attendance_values")
+														.split('|')
+														.map(String::toLong)
+										)
+								)
+							}
+						}
+					}
+				}
+			}
 
 	fun loadSkaters(teamNumber: Int, seasonId: Int): List<PrintableSkaterStats> =
 			connectionProvider().use { connection ->
@@ -283,5 +463,7 @@ class GameSummaryRepository(private val connectionProvider: () -> Connection) {
 				}
 			}
 
-	private fun Int.toMinutesAndSeconds(): String = "${this / 60}:${(this % 60).toString().padStart(2, '0')}"
+	private fun Int.toMinutesAndSeconds(): String = toLong().toMinutesAndSeconds()
+
+	private fun Long.toMinutesAndSeconds(): String = "${this / 60}:${(this % 60).toString().padStart(2, '0')}"
 }

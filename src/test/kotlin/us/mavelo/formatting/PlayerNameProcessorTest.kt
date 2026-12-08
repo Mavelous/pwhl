@@ -22,6 +22,7 @@ class PlayerNameProcessorTest {
 				"Maggie Flaherty",
 				"Maureen Murphy",
 				"Sammy Davis",
+				"Sara Stewart",
 				"Taylor Baker",
 				"Taylor House",
 		)

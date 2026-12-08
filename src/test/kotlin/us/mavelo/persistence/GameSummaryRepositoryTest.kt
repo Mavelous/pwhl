@@ -11,6 +11,105 @@ import kotlin.test.*
 
 class GameSummaryRepositoryTest {
 	@Test
+	fun loadScoringLeadersAggregatesPlayersAcrossTeamsAndSeason() {
+		val database = FakeDatabase(
+				queryRows = listOf(
+						mapOf(
+								"name" to "Skater One",
+								"teams" to "BOS/MIN",
+								"games_played" to 4,
+								"goals" to 3,
+								"assists" to 5,
+								"points" to 8,
+								"plus_minus" to 2,
+								"penalty_minutes" to 6
+						)
+				)
+		)
+
+		val leader = GameSummaryRepository(database::connection).loadScoringLeaders(10).single()
+
+		assertEquals("Skater One", leader.name)
+		assertEquals("BOS/MIN", leader.teams)
+		assertEquals(4, leader.gamesPlayed)
+		assertEquals(3, leader.goals)
+		assertEquals(5, leader.assists)
+		assertEquals(8, leader.points)
+		assertEquals(2, leader.plusMinus)
+		assertEquals(6, leader.penaltyMinutes)
+		val query = database.statements.single()
+		assertEquals(mapOf<Int, Any?>(1 to 10), query.parameters)
+		assertTrue(query.sql.contains("RANK() OVER (ORDER BY points DESC, goals DESC, assists DESC)"))
+		assertTrue(query.sql.contains("WHERE scoring_rank <= 10"))
+		assertTrue(query.sql.contains("ORDER BY points DESC, goals DESC, assists DESC"))
+	}
+
+	@Test
+	fun loadGoaltendingLeadersCalculatesRatesAndSeparatesLossTypes() {
+		val database = FakeDatabase(
+				queryRows = listOf(
+						mapOf(
+								"name" to "Goalie One",
+								"teams" to "SEA",
+								"games_played" to 2,
+								"wins" to 1,
+								"losses" to 0,
+								"overtime_losses" to 1,
+								"ice_time_seconds" to 3661,
+								"goals_against" to 2,
+								"shots_against" to 30,
+								"saves" to 28,
+								"shutouts" to 1
+						)
+				)
+		)
+
+		val leader = GameSummaryRepository(database::connection).loadGoaltendingLeaders(10).single()
+
+		assertEquals("Goalie One", leader.name)
+		assertEquals("SEA", leader.teams)
+		assertEquals(2, leader.gamesPlayed)
+		assertEquals("61:01", leader.timeOnIce)
+		assertEquals(1, leader.wins)
+		assertEquals(0, leader.losses)
+		assertEquals(1, leader.overtimeLosses)
+		assertEquals(2, leader.goalsAgainst)
+		assertEquals(1, leader.shutouts)
+		assertEquals("1.97", leader.goalsAgainstAverage)
+		assertEquals("0.933", leader.savePercentage)
+		val query = database.statements.single()
+		assertTrue(query.sql.contains("WHERE goalie_rank <= 5"))
+		assertTrue(query.sql.contains("ORDER BY goals_against::NUMERIC / ice_time_seconds"))
+		assertTrue(query.sql.contains("wins DESC, games_played"))
+	}
+
+	@Test
+	fun loadAttendanceMapsHomeGameAttendanceAndBindsSeason() {
+		val database = FakeDatabase(
+				queryRows = listOf(
+						mapOf(
+								"short_name" to "BOS",
+								"games_played" to 2,
+								"total_attendance" to 18000L,
+								"average_attendance" to 9000L,
+								"attendance_values" to "8000|10000"
+						)
+				)
+		)
+
+		val attendance = GameSummaryRepository(database::connection).loadAttendance(10).single()
+
+		assertEquals("BOS", attendance.team)
+		assertEquals(2, attendance.gamesPlayed)
+		assertEquals(18000L, attendance.totalAttendance)
+		assertEquals(9000L, attendance.averageAttendance)
+		assertEquals(listOf(8000L, 10000L), attendance.attendanceValues)
+		val query = database.statements.single()
+		assertEquals(mapOf<Int, Any?>(1 to 10), query.parameters)
+		assertTrue(query.sql.contains("summary_json #>> '{details,attendance}'"))
+	}
+
+	@Test
 	fun save_insertsGameAndPlayerLinesInSingleTransaction() {
 		val database = FakeDatabase()
 		val summary = sampleSummary()

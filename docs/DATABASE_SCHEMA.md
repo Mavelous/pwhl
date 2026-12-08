@@ -31,7 +31,7 @@ their views. Current season totals are derived from game-level records.
 #### `teams`
 - **Purpose**: PWHL team reference data
 - **Key Columns**: `id`, `team_number`, `short_name`, `full_name`, `top_color`, `bottom_color`
-- **Teams**: Boston (BOS), Minnesota (MIN), Montreal (MTL), New York (NYC), Ottawa (OTT), Toronto (TOR), Seattle (SEA), Vancouver (VAN), Detroit (DET), Hamilton (HAM), Vegas (VGS), San Jose (SAN)
+- **Teams**: Boston (BOS), Minnesota (MIN), Montreal (MTL), New York (NYC), Ottawa (OTT), Toronto (TOR), Seattle (SEA), Vancouver (VAN), Detroit Clutch (DET), Hamilton Havoc (HAM), Vegas Vanguards (VGS), San Jose Sea Lions (SAN)
 
 #### `seasons`
 - **Purpose**: Season reference data
@@ -53,3 +53,4 @@ their views. Current season totals are derived from game-level records.
 - **V5**: Removes unused cumulative statistics tables and views
 - **V6**: Restores overtime and shootout goalie results from stored game summaries
 - **V7**: Adds penalty, game-winning-goal and overtime-goal counts to game player statistics
+- **V8**: Updates expansion team names

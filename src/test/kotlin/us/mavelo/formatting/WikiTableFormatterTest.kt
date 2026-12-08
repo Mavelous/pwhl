@@ -3,15 +3,57 @@ package us.mavelo.formatting
 import us.mavelo.pwhl.Season
 import us.mavelo.pwhl.Team
 import us.mavelo.pwhl.PlayerMilestone
+import us.mavelo.pwhl.GoaltendingLeader
+import us.mavelo.pwhl.ScoringLeader
 import us.mavelo.pwhl.json.goalie.GoalieRow
 import us.mavelo.pwhl.json.skater.PrintableSkaterStats
+import us.mavelo.pwhl.TeamAttendance
 import java.time.LocalDate
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class WikiTableFormatterTest {
 	private val formatter = WikiTableFormatter(Team.BOSTON, Season.SEASON_2025_26_REGULAR_SEASON)
+
+	@Test
+	fun leagueStatisticsFormatterOutputsAllThreeSectionsUnderStatistics() {
+		val output = LeagueStatisticsFormatter(
+				Season.SEASON_2025_26_REGULAR_SEASON,
+				LocalDate.of(2026, 12, 6)
+		).format(
+				scoringLeaders = listOf(ScoringLeader("Skater One", "BOS/MIN", 10, 4, 5, 9, 2, 6)),
+				goaltendingLeaders = listOf(
+						GoaltendingLeader("Goalie One", "SEA", 8, "480:00", 5, 2, 1, 20, 2, "0.950", "1.50")
+				),
+				attendance = listOf(TeamAttendance("BOS", 5, 45000, 9000, listOf(8000, 10000, 9000, 9000, 9000)))
+		)
+
+		assertTrue(output.startsWith("===Statistics==="))
+		assertTrue(output.contains("====Scoring leaders===="))
+		assertTrue(output.contains("====Goaltending leaders===="))
+		assertTrue(output.contains("====Attendance===="))
+		assertEquals(3, Regex("""\{\{Updated\|December 6, 2026}}""").findAll(output).count())
+		assertTrue(output.contains("| [[Skater One]]"))
+		assertTrue(output.contains("| [[Goalie One]]"))
+		assertTrue(output.contains("{{abbr|+/−|Plus/minus}}"))
+		assertTrue(output.contains("{{abbr|PIM|Penalty minutes}}"))
+		assertTrue(output.contains("{{abbr|TOI|Time on ice}}"))
+		assertTrue(output.contains("{{abbr|GA|Goals against}}"))
+		assertTrue(output.contains("| [[2025–26 Boston Fleet season|Boston]]<br>[[2025–26 Minnesota Frost season|Minnesota]] || 10 || 4 || 5 || 9 || {{sort|2|+2}} || 6"))
+		assertTrue(output.contains("| [[2025–26 Seattle Torrent season|Seattle]] || 8 || 480:00 || 5 || 2 || 1 || 20 || 2 || 0.950 || 1.50"))
+		assertTrue(output.contains("! scope=\"row\" | [[2025–26 Boston Fleet season|Boston]]"))
+		assertTrue(LeagueStatisticsFormatter(Season.SEASON_2026_27_REGULAR_SEASON).format(
+				scoringLeaders = listOf(ScoringLeader("Player", "DET/HAM/VGS/SAN", 1, 0, 0, 0, 0, 0)),
+				goaltendingLeaders = emptyList(),
+				attendance = emptyList()
+		).contains("[[2026–27 Detroit Clutch season|Detroit]]<br>[[2026–27 Hamilton Havoc season|Hamilton]]<br>[[2026–27 Vegas Vanguards season|Vegas]]<br>[[2026–27 San Jose Sea Lions season|San Jose]]"))
+		assertTrue(output.contains("| 5\n! {{#invoke:Math|precision_format|{{average|8000|10000|9000|9000|9000|round=0}}|0}}\n| {{#invoke:Math|precision_format|{{sum|8000|10000|9000|9000|9000|round=0}}|0}}"))
+		assertTrue(output.contains("| '''League'''\n| '''5'''\n| '''{{#invoke:Math|precision_format|{{average|8000|10000|9000|9000|9000|round=0}}|0}}'''"))
+		assertTrue(output.contains("{| class=\"wikitable sortable\" style=\"text-align: center;\""))
+		assertTrue(output.contains("|- class=\"sortbottom\" style=\"background-color: #e0e0e0;\""))
+	}
 
 	@Test
 	fun formatMilestones_ranksStatsBeforeSortingPlayersAlphabetically() {

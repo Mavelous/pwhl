@@ -2,6 +2,7 @@ package us.mavelo
 
 import org.flywaydb.core.Flyway
 import us.mavelo.config.DatabaseConfigLoader
+import us.mavelo.formatting.LeagueStatisticsFormatter
 import us.mavelo.formatting.PlayerNameProcessor
 import us.mavelo.formatting.WikiTableFormatter
 import us.mavelo.persistence.GameSummaryRepository
@@ -23,6 +24,7 @@ fun main(args: Array<String>) {
 		"ingest" -> ingestGameSummaries(args.drop(1))
 		"wiki" -> displayWikiOutput(args.drop(1))
 		"milestones" -> displayMilestoneOutput(args.drop(1))
+		"stats" -> displayLeagueStatistics(args.drop(1))
 		else -> displayWikiOutput(args.toList())
 	}
 }
@@ -69,6 +71,26 @@ private fun displayMilestoneOutput(arguments: List<String>) {
 		println(WikiTableFormatter(team, season).formatMilestones(repository.loadMilestones(team.teamNum, season.id)))
 		println()
 	}
+}
+
+private fun displayLeagueStatistics(arguments: List<String>) {
+	require(arguments.size <= 1) { "Provide at most one season id" }
+	val seasonId = arguments.firstOrNull()?.toIntOrNull()
+	require(arguments.isEmpty() || seasonId != null) { "Invalid season id: ${arguments.first()}" }
+	val season = if (seasonId == null) {
+		Season.SEASON_2026_27_REGULAR_SEASON
+	} else {
+		Season.entries.find { it.id == seasonId }
+				?: throw IllegalArgumentException("Unknown season id: $seasonId")
+	}
+	val repository = gameSummaryRepository()
+	println(
+			LeagueStatisticsFormatter(season).format(
+					repository.loadScoringLeaders(season.id),
+					repository.loadGoaltendingLeaders(season.id),
+					repository.loadAttendance(season.id)
+			)
+	)
 }
 
 internal fun getRequestedTeams(shortNames: List<String>): List<Team> {

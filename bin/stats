@@ -1,0 +1,8 @@
+#!/bin/sh
+
+if [ "$#" -gt 1 ]; then
+    echo "Usage: $0 [season-id]" >&2
+    exit 2
+fi
+
+./gradlew --no-daemon run --args="stats $*"
