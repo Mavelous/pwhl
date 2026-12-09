@@ -26,6 +26,7 @@ data class GamePlayerMilestoneStats(
 		val gameWinningGoals: Int,
 		val overtimeGoals: Int,
 		val goalieResult: String?,
+		val goalsAgainst: Int,
 )
 
 class PlayerMilestoneCalculator {
@@ -57,7 +58,10 @@ class PlayerMilestoneCalculator {
 	}
 
 	private fun statsFor(game: GamePlayerMilestoneStats): List<Stat> = buildList {
-		if (game.goals > 0) add(Stat("goal", game.goals))
+		if (game.goals > 0) {
+			add(Stat("goal", game.goals))
+			if (game.goals >= 3) add(Stat("hat-trick", 1))
+		}
 		if (game.assists > 0) add(Stat("assist", game.assists))
 		if (game.isGoalie) {
 			when (game.goalieResult) {
@@ -65,6 +69,9 @@ class PlayerMilestoneCalculator {
 				"L" -> add(Stat("loss", 1))
 				"OTL" -> add(Stat("overtime loss", 1))
 				"SOL" -> add(Stat("shootout loss", 1))
+			}
+			if (game.iceTimeSeconds > 0 && game.goalsAgainst == 0) {
+				add(Stat("shutout", 1))
 			}
 			if (game.penalties > 0) add(Stat("penalty", game.penalties))
 			if (game.iceTimeSeconds > 0) add(Stat("game", 1))

@@ -92,15 +92,17 @@ class WikiTableFormatter(private val team: Team, private val season: Season) {
 		val stat = substringAfter(" PWHL").removePrefix(" playoff ").trim()
 		return when (stat) {
 			"goal" -> 0
-			"game-winning goal" -> 1
-			"assist" -> 2
-			"overtime goal" -> 3
-			"win" -> 4
-			"loss" -> 5
-			"overtime loss" -> 6
-			"shootout loss" -> 7
-			"penalty" -> 8
-			"game" -> 9
+			"hat-trick" -> 1
+			"game-winning goal" -> 2
+			"assist" -> 3
+			"overtime goal" -> 4
+			"win" -> 5
+			"shutout" -> 6
+			"loss" -> 7
+			"overtime loss" -> 8
+			"shootout loss" -> 9
+			"penalty" -> 10
+			"game" -> 11
 			else -> Int.MAX_VALUE
 		}
 	}

@@ -355,7 +355,7 @@ class GameSummaryRepository(private val connectionProvider: () -> Connection) {
 					t.team_number,
 					p.player_id, p.name, gps.is_goalie, gps.ice_time_seconds, gps.goals,
 					gps.assists, gps.penalties, gps.game_winning_goals, gps.overtime_goals,
-					gps.goalie_result
+					gps.goalie_result, gps.goals_against
 				FROM game_player_statistics gps
 				JOIN players p ON p.player_id = gps.player_id
 				JOIN games g ON g.game_id = gps.game_id
@@ -390,7 +390,8 @@ class GameSummaryRepository(private val connectionProvider: () -> Connection) {
 												penalties = rows.getInt("penalties"),
 												gameWinningGoals = rows.getInt("game_winning_goals"),
 												overtimeGoals = rows.getInt("overtime_goals"),
-												goalieResult = rows.getString("goalie_result")
+												goalieResult = rows.getString("goalie_result"),
+												goalsAgainst = rows.getInt("goals_against")
 										)
 								)
 							}

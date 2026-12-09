@@ -60,6 +60,58 @@ class PlayerMilestoneCalculatorTest {
 	}
 
 	@Test
+	fun calculate_tracksHatTrickOncePerGame() {
+		val hatTrick = stats(
+				gameId = 1,
+				seasonId = 8,
+				teamNumber = 2,
+				playerId = "skater",
+				goals = 3
+		)
+
+		val milestones = PlayerMilestoneCalculator().calculate(listOf(hatTrick), 2, 8)
+
+		assertEquals(listOf("1st career PWHL goal", "1st career PWHL hat-trick"), milestones.map { it.description })
+		assertEquals(listOf(1L), milestones.map { it.gameId }.distinct())
+	}
+
+	@Test
+	fun calculate_tracksGoalieShutouts() {
+		val shutout = stats(
+				gameId = 1,
+				seasonId = 8,
+				teamNumber = 2,
+				playerId = "goalie",
+				isGoalie = true,
+				iceTimeSeconds = 600,
+				goalieResult = "W",
+				goalsAgainst = 0
+		)
+		val goalsAllowed = stats(
+				gameId = 2,
+				seasonId = 8,
+				teamNumber = 2,
+				playerId = "goalie",
+				isGoalie = true,
+				iceTimeSeconds = 600,
+				goalieResult = "L",
+				goalsAgainst = 1
+		)
+
+		val milestones = PlayerMilestoneCalculator().calculate(listOf(goalsAllowed, shutout), 2, 8)
+
+		assertEquals(
+			listOf(
+					"1st career PWHL win",
+					"1st career PWHL shutout",
+					"1st career PWHL game",
+					"1st career PWHL loss"
+			),
+				milestones.map { it.description }
+		)
+	}
+
+	@Test
 	fun calculate_ordersGoalieMilestonesByGoalsAssistsResultsPenaltiesThenGames() {
 		val goalie = stats(
 				gameId = 1,
@@ -190,6 +242,7 @@ class PlayerMilestoneCalculatorTest {
 			gameWinningGoals: Int = 0,
 			overtimeGoals: Int = 0,
 			goalieResult: String? = null,
+			goalsAgainst: Int = 1,
 	) = GamePlayerMilestoneStats(
 			gameId = gameId,
 			seasonId = seasonId,
@@ -205,6 +258,7 @@ class PlayerMilestoneCalculatorTest {
 			penalties = penalties,
 			gameWinningGoals = gameWinningGoals,
 			overtimeGoals = overtimeGoals,
-			goalieResult = goalieResult
+			goalieResult = goalieResult,
+			goalsAgainst = goalsAgainst
 	)
 }

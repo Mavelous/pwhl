@@ -30,8 +30,8 @@ one per line to `missing-game-summaries.txt` while processing continues:
 
 By default, the program prints stored skater and goalie stats for all teams in the current season.
 It also generates a milestone table from imported game events and career statistics. Milestones
-include games played, goals, assists, penalties, game-winning and overtime goals for skaters, and
-games, wins, losses, overtime/shootout losses, goals and assists for goalies.
+include games played, goals, hat-tricks, assists, penalties, game-winning and overtime goals for skaters, and
+games, wins, shutouts, losses, overtime/shootout losses, goals and assists for goalies.
 Career milestones depend on the database containing the player's prior PWHL game summaries;
 migration V7 backfills event counts from summaries already stored.
 Pass `wiki` explicitly to choose a season ID (from `Season.kt`):
