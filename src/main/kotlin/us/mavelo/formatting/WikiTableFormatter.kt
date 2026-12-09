@@ -36,7 +36,11 @@ class WikiTableFormatter(private val team: Team, private val season: Season) {
 						firstRow = false
 					}
 					if (index == 0) {
-						appendLine("| rowspan=\"${milestonesForPlayer.size}\" | [[$playerName]] || ${milestone.description}")
+						if (milestonesForPlayer.size > 1) {
+							appendLine("| rowspan=\"${milestonesForPlayer.size}\" | [[$playerName]] || ${milestone.description}")
+						} else {
+							appendLine("| [[$playerName]] || ${milestone.description}")
+						}
 					} else {
 						appendLine("| ${milestone.description}")
 					}
@@ -50,7 +54,11 @@ class WikiTableFormatter(private val team: Team, private val season: Season) {
 						firstRow = false
 					}
 					if (index == 0) {
-						appendLine("| [[${getWikiName(milestone.playerName)}]] || rowspan=\"${firstGameMilestones.size}\" | ${milestone.description}")
+						if (firstGameMilestones.size > 1) {
+							appendLine("| [[${getWikiName(milestone.playerName)}]] || rowspan=\"${firstGameMilestones.size}\" | ${milestone.description}")
+						} else {
+							appendLine("| [[${getWikiName(milestone.playerName)}]] || ${milestone.description}")
+						}
 					} else {
 						appendLine("| [[${getWikiName(milestone.playerName)}]]")
 					}

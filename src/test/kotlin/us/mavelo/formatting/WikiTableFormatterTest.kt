@@ -91,6 +91,23 @@ class WikiTableFormatterTest {
 		assertTrue(lastPenaltyPosition in 0 until firstGamePosition)
 		assertTrue(table.contains("| [[Kendall Cooper]] || rowspan=\"2\" | 1st career PWHL game"))
 		assertTrue(table.contains("| [[Clair DeGeorge]]"))
+		assertTrue(table.contains("| [[Katie Chan]] || 1st career PWHL game-winning goal"))
+		assertTrue(table.contains("| [[Ashton Bell]] || 15th career PWHL assist"))
+		assertFalse(table.contains("| rowspan=\"1\" |"))
+	}
+
+	@Test
+	fun formatMilestones_omitsRowspanForSingleMilestones() {
+		val table = formatter.formatMilestones(
+				listOf(
+						PlayerMilestone(210, LocalDate.of(2025, 11, 21), "1", "Clair DeGeorge", "1st career PWHL penalty"),
+						PlayerMilestone(211, LocalDate.of(2025, 11, 22), "2", "Kendall Cooper", "1st career PWHL game")
+				)
+		)
+
+		assertTrue(table.contains("| [[Clair DeGeorge]] || 1st career PWHL penalty"))
+		assertTrue(table.contains("| [[Kendall Cooper]] || 1st career PWHL game"))
+		assertFalse(table.contains("| rowspan=\"1\" |"))
 	}
 
 	@Test
