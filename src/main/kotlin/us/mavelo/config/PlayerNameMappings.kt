@@ -35,5 +35,6 @@ object PlayerNameMappings {
 			"Klara Hymlarova" to "Klára Hymlárová",
 			"Maja Nylen Persson" to "Maja Nylén Persson",
 			"Klara Peslarova" to "Klára Peslarová",
+			"Emma-Sofie Nordström" to "Emma-Sofie Nordstrøm",
 	)
 }

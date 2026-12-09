@@ -70,6 +70,7 @@ class PlayerNameProcessorTest {
 				"Klara Hymlarova",
 				"Maja Nylen Persson",
 				"Klara Peslarova",
+				"Emma-Sofie Nordström",
 		)
 		val accentedNames = arrayOf(
 				"Chloé Aurard",
@@ -78,6 +79,7 @@ class PlayerNameProcessorTest {
 				"Klára Hymlárová",
 				"Maja Nylén Persson",
 				"Klára Peslarová",
+				"Emma-Sofie Nordstrøm",
 		)
 
 		assertEquals(unaccentedNames.toSet(), PlayerNameMappings.ACCENTED_NAMES.keys)
