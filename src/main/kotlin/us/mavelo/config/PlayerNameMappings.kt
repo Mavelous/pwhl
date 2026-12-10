@@ -10,6 +10,7 @@ object PlayerNameMappings {
 			"Hannah Miller",
 			"Kateřina Mrázová",
 			"Lucy Morgan",
+			"Maeve Kelly",
 			"Maggie Flaherty",
 			"Maureen Murphy",
 			"Sammy Davis",
