@@ -69,7 +69,7 @@ class WikiTableFormatterTest {
 						PlayerMilestone(210, LocalDate.of(2025, 11, 21), "4", "Jules Constantinople", "1st career PWHL penalty"),
 						PlayerMilestone(210, LocalDate.of(2025, 11, 21), "5", "Manon McMahon", "10th career PWHL goal"),
 						PlayerMilestone(210, LocalDate.of(2025, 11, 21), "6", "Ashton Bell", "15th career PWHL assist"),
-						PlayerMilestone(216, LocalDate.of(2025, 11, 28), "2", "Chloe Aurard", "5th career PWHL assist")
+						PlayerMilestone(216, LocalDate.of(2025, 11, 28), "7", "Chloe Aurard", "5th career PWHL assist")
 				)
 		)
 
@@ -89,11 +89,27 @@ class WikiTableFormatterTest {
 		assertTrue(winningGoalPosition in 0 until ashtonAssistPosition)
 		assertTrue(ashtonAssistPosition in 0 until lastPenaltyPosition)
 		assertTrue(lastPenaltyPosition in 0 until firstGamePosition)
-		assertTrue(table.contains("| [[Kendall Cooper]] || rowspan=\"2\" | 1st career PWHL game"))
+		assertTrue(table.contains("| Kendall Cooper || rowspan=\"2\" | 1st career PWHL game"))
 		assertTrue(table.contains("| [[Clair DeGeorge]]"))
 		assertTrue(table.contains("| [[Katie Chan]] || 1st career PWHL game-winning goal"))
 		assertTrue(table.contains("| [[Ashton Bell]] || 15th career PWHL assist"))
 		assertFalse(table.contains("| rowspan=\"1\" |"))
+	}
+
+	@Test
+	fun formatMilestones_wikilinksOnlyTheFirstOccurrenceOfAPlayerName() {
+		val table = formatter.formatMilestones(
+				listOf(
+						PlayerMilestone(210, LocalDate.of(2025, 11, 21), "1", "Clair DeGeorge", "1st career PWHL game"),
+						PlayerMilestone(210, LocalDate.of(2025, 11, 21), "1", "Clair DeGeorge", "1st career PWHL goal"),
+						PlayerMilestone(211, LocalDate.of(2025, 11, 22), "1", "Clair DeGeorge", "5th career PWHL assist")
+				)
+		)
+
+		assertEquals(1, Regex("""\[\[Clair DeGeorge]]""").findAll(table).count())
+		assertTrue(table.contains("| [[Clair DeGeorge]] || 1st career PWHL goal"))
+		assertTrue(table.contains("| Clair DeGeorge || 1st career PWHL game"))
+		assertTrue(table.contains("| Clair DeGeorge || 5th career PWHL assist"))
 	}
 
 	@Test

@@ -19,6 +19,7 @@ class WikiTableFormatter(private val team: Team, private val season: Season) {
 		appendLine("! scope=\"col\" | Player")
 		appendLine("! scope=\"col\" | Milestone")
 
+		val linkedPlayerIds = mutableSetOf<String>()
 		milestones.groupBy { it.gameId }.values.forEach { gameMilestones ->
 			val date = gameMilestones.first().gameDate.format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US))
 			val firstGameMilestones = gameMilestones.filter { it.description == "1st career PWHL game" }
@@ -28,7 +29,7 @@ class WikiTableFormatter(private val team: Team, private val season: Season) {
 					.sortedWith(playerMilestoneGroupComparator())
 			var firstRow = true
 			playerMilestones.forEach { milestonesForPlayer ->
-				val playerName = getWikiName(milestonesForPlayer.first().playerName)
+					val playerName = formatPlayerName(milestonesForPlayer.first(), linkedPlayerIds)
 				milestonesForPlayer.forEachIndexed { index, milestone ->
 					appendLine("|-")
 					if (firstRow) {
@@ -37,9 +38,9 @@ class WikiTableFormatter(private val team: Team, private val season: Season) {
 					}
 					if (index == 0) {
 						if (milestonesForPlayer.size > 1) {
-							appendLine("| rowspan=\"${milestonesForPlayer.size}\" | [[$playerName]] || ${milestone.description}")
+							appendLine("| rowspan=\"${milestonesForPlayer.size}\" | $playerName || ${milestone.description}")
 						} else {
-							appendLine("| [[$playerName]] || ${milestone.description}")
+							appendLine("| $playerName || ${milestone.description}")
 						}
 					} else {
 						appendLine("| ${milestone.description}")
@@ -55,17 +56,22 @@ class WikiTableFormatter(private val team: Team, private val season: Season) {
 					}
 					if (index == 0) {
 						if (firstGameMilestones.size > 1) {
-							appendLine("| [[${getWikiName(milestone.playerName)}]] || rowspan=\"${firstGameMilestones.size}\" | ${milestone.description}")
+							appendLine("| ${formatPlayerName(milestone, linkedPlayerIds)} || rowspan=\"${firstGameMilestones.size}\" | ${milestone.description}")
 						} else {
-							appendLine("| [[${getWikiName(milestone.playerName)}]] || ${milestone.description}")
+							appendLine("| ${formatPlayerName(milestone, linkedPlayerIds)} || ${milestone.description}")
 						}
 					} else {
-						appendLine("| [[${getWikiName(milestone.playerName)}]]")
+						appendLine("| ${formatPlayerName(milestone, linkedPlayerIds)}")
 					}
 				}
 			}
 		}
 		append("|}")
+	}
+
+	private fun formatPlayerName(milestone: PlayerMilestone, linkedPlayerIds: MutableSet<String>): String? {
+		val playerName = getWikiName(milestone.playerName)
+		return if (linkedPlayerIds.add(milestone.playerId)) "[[$playerName]]" else playerName
 	}
 
 	private fun String.lastNameSortKey(): String = substringAfterLast(' ').lowercase(Locale.ROOT)
