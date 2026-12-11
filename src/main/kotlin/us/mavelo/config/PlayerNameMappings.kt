@@ -7,6 +7,7 @@ object PlayerNameMappings {
 			"Claire Thompson",
 			"Emily Brown",
 			"Emily Clark",
+			"Grace Elliott",
 			"Hannah Miller",
 			"Kateřina Mrázová",
 			"Lucy Morgan",
